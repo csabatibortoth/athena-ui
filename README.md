@@ -358,7 +358,7 @@ Options: `size` ("small" 360 px, "medium" 480 px, "large" 720 px, "full") and `c
 `showDialog` returns a promise that also carries the open dialog: `const dialog = showDialog({ size: "large", ... }); dialog.element; dialog.close(value);`.
 The dialog is shown by a CSS class, not by an inline style, so a strict Content-Security-Policy works.
 
-**Form dialog** and **confirmation**:
+**Form dialog** and **confirmation** (with `danger: true` Cancel has the first focus, so Enter cancels; with `typeToConfirm` the text field has it):
 
 ```js
 const saved = await showFormDialog({

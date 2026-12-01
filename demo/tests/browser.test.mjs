@@ -287,6 +287,65 @@ describe("what a person does", { skip }, () => {
         await page.waitFor(`!document.querySelector("dialog.dialog[open]") && document.querySelector(".toast-container")?.textContent.includes("Deleted")`);
     }));
 
+    test("confirmations with the keyboard: Enter cancels a dangerous one, deleting takes a deliberate step (ATH-58)", { timeout: 240000 }, () => withPage("/dialogs", async page => {
+        await page.waitFor(`document.querySelector(".page-title")?.textContent === "Dialogs and feedback"`, { timeout: 90000 });
+        // a real Enter, with its text: without it Chrome does not press the button
+        const enter = async () => {
+            const key = { key: "Enter", code: "Enter", windowsVirtualKeyCode: 13 };
+            await page.send("Input.dispatchKeyEvent", { type: "keyDown", ...key, text: "\r" });
+            await page.send("Input.dispatchKeyEvent", { type: "keyUp", ...key });
+        };
+        await page.eval(`(() => { const opener = document.createElement("button"); opener.id = "opener"; opener.textContent = "opener"; document.querySelector(".page-title").after(opener); })()`);
+        const open = async options => {
+            await page.eval(`(async () => {
+                const { showConfirm } = await import("/athena/dialog.js");
+                document.getElementById("opener").focus();
+                window.__answer = "open";
+                showConfirm({ message: "Sure?", confirmText: "Delete", ...${JSON.stringify(options)} }).then(value => { window.__answer = value; });
+            })()`);
+            await page.waitFor(`document.querySelector("dialog.dialog[open]")`);
+        };
+        const answered = async value => {
+            await page.waitFor(`window.__answer === ${value} && !document.querySelector("dialog.dialog")`, { timeout: 10000 });
+            assert.equal(await page.eval(`document.activeElement.id`), "opener", "the focus went back to the opener");
+        };
+        const focus = () => page.eval(`document.activeElement.className + " " + document.activeElement.textContent`);
+
+        await open({ danger: true });
+        assert.match(await focus(), /button-secondary.*Cancel/, "Cancel has the first focus");
+        await enter();
+        await answered(false);
+
+        await open({ danger: true });
+        await page.press("Tab", "Tab", 9);
+        assert.match(await focus(), /button-danger.*Delete/);
+        await enter();
+        await answered(true);
+
+        await open({ danger: true });
+        await page.press("Escape", "Escape", 27);
+        await answered(false);
+
+        await open({ danger: true, typeToConfirm: "prod" });
+        assert.match(await focus(), /confirm-input/, "the text field has the first focus");
+        await page.type("pro");
+        await enter();
+        assert.equal(await page.eval(`window.__answer`), "open", "Enter in the field does not delete");
+        await page.eval(`document.querySelector("dialog.dialog .button-danger").focus()`);
+        await enter();
+        await page.waitFor(`document.querySelector("dialog.dialog .field-error")?.textContent === "The text does not match."`);
+        assert.equal(await page.eval(`window.__answer`), "open", "a mismatch leaves the dialog open");
+        await page.type("d");      // the focus is back in the field
+        await page.eval(`document.querySelector("dialog.dialog .button-danger").focus()`);
+        await enter();
+        await answered(true);
+
+        await open({});
+        assert.match(await focus(), /button-primary.*Delete/, "a harmless confirmation still starts on the confirm button");
+        await enter();
+        await answered(true);
+    }));
+
     test("the form dialog keeps what the server says: not signed in, then a bad name", { timeout: 240000 }, () => withPage("/dialogs", async page => {
         await page.waitFor(`document.querySelector(".page-title")?.textContent === "Dialogs and feedback"`, { timeout: 90000 });
         await page.clickText("Add a host");
