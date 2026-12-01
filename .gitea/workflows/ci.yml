@@ -1,0 +1,47 @@
+# Gitea Actions version of .github/workflows/ci.yml (that file stays: it runs on GitHub after the sync, as does the demo deployment).
+# Gitea ignores .github/workflows when .gitea/workflows exists. Tests only: nothing is deployed or published here. No third-party actions.
+name: CI
+on:
+  push:
+    branches: [develop, "release/**", master]
+  workflow_dispatch:
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Tests (Node 24, headless Chromium)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    container:
+      image: local/ci-node24-chromium:1   # built on the Docker runner from .gitea/ci-image.Dockerfile
+    env:
+      CHROME_PATH: /usr/bin/chromium
+    steps:
+      - name: Fetch the pushed commit
+        env:
+          GIT_TOKEN: ${{ github.token }}
+        run: |
+          git init -q .
+          git -c credential.helper='!f() { echo username=ci; echo "password=$GIT_TOKEN"; }; f' \
+            fetch -q --tags https://git.toth.casa/tothcsaba/athena-ui.git "$GITHUB_SHA"
+          git checkout -q FETCH_HEAD
+          git rev-parse HEAD
+      - name: Tool versions
+        run: node --version; npm --version; chromium --version
+      - run: npm ci
+      - name: Unit tests (includes the type definitions and docs/styling.md)
+        run: npm test
+      - name: Size budget of every entry point (scripts/size-budget.json)
+        run: npm run size
+      - name: Browser tests of the components (strict Content-Security-Policy)
+        run: npm run test:browser
+      - name: "Demo: server, API and every page in a real browser"
+        run: npm run test:demo
+      - name: The demo package builds
+        run: npm run demo:build
+      - name: The npm package holds everything the entry points need
+        run: npm run check:package
+      - name: The packed package installs in an empty folder and every entry point imports
+        run: npm run smoke:package
