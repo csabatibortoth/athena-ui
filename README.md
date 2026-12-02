@@ -853,7 +853,7 @@ const board = createBoard({
 board.update({ cards: freshFromTheServer });                  // the cards that stay keep their element and the focus
 ```
 
-- **Mouse**: press a card and move; a ghost follows, a dashed placeholder shows where it lands, the board scrolls near its edges, Escape cancels. A press that does not travel 5 pixels is a click. Links, buttons and other controls inside a card are theirs.
+- **Mouse**: press a card and move; a ghost follows, a dashed placeholder shows where it lands (and slides there, unless the person wants reduced motion), the board scrolls near its edges and the column under the pointer stays marked while it does, Escape cancels. A press that does not travel 5 pixels is a click. Links, buttons and other controls inside a card are theirs.
 - **Touch**: the little handle on the left of a card drags (a finger on the card itself scrolls the page).
 - **Keyboard**: arrows move the focus between cards (one tab stop for the board); Space picks a card up, the arrows move it (Home and End to the ends of a column), Space or Enter drops it, Escape cancels, Enter on a card that is not picked up opens it. Every step is announced to screen readers (`translate("board.*")`, English and Hungarian are built in).
 - **Columns** fold with their button (`collapsible: false` removes it) and still take cards when folded; `collapsed: ["done"]` starts folded.
