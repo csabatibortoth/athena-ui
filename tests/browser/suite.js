@@ -397,6 +397,24 @@ test("showConfirm: danger style and typeToConfirm", async () => {
     equal(await promise, false);
 });
 
+test("showConfirm: the first focus is Cancel for danger, the text field to type, else the confirm button", async () => {
+    const focused = () => document.activeElement;
+    const cases = [
+        [{ danger: true }, () => $1(".dialog-footer button:first-child")],
+        [{ danger: true, typeToConfirm: "prod" }, () => $1(".dialog .confirm-input")],
+        [{ typeToConfirm: "prod" }, () => $1(".dialog .confirm-input")],
+        [{}, () => $1(".dialog-footer button:last-child")]
+    ];
+    for (const [options, expected] of cases) {
+        const promise = A.showConfirm({ message: "Sure?", ...options });
+        await tick();
+        assert(focused() === expected(), `first focus with ${JSON.stringify(options)}`);
+        escape($1(".dialog"));
+        equal(await promise, false);
+        $$("dialog.dialog").forEach(dialog => dialog.remove());
+    }
+});
+
 test("showFormDialog: a failed save keeps the dialog open, field errors, then it closes", async () => {
     let calls = 0;
     const dialog = A.showFormDialog({
