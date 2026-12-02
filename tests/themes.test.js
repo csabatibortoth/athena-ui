@@ -32,5 +32,20 @@ describe("themes", () => {
             }
             assert.equal(blocks, [...css.matchAll(/--athena-success:/g)].length, "every block that sets the status colours is checked");
         });
+        test(`${file}: the eight tones (ATH-60) have readable text, and a block that sets one sets all`, () => {
+            const css = readFileSync(new URL(`../${file}`, import.meta.url), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+            let blocks = 0;
+            for (const [block] of css.matchAll(/\{[^{}]*\}/g)) {
+                if (!/--athena-tone-1:/.test(block)) continue;
+                blocks++;
+                for (let n = 1; n <= 8; n++) {
+                    const bg = new RegExp(`--athena-tone-${n}:\\s*(#[0-9a-fA-F]{3,6})\\b`).exec(block)?.[1];
+                    const fg = new RegExp(`--athena-tone-${n}-fg:\\s*(#[0-9a-fA-F]{3,6})\\b`).exec(block)?.[1];
+                    assert.ok(bg && fg, `tone ${n} is incomplete in ${block.slice(0, 60)}`);
+                    assert.ok(contrast(bg, fg) >= 4.5, `tone ${n} ${bg} with ${fg}: ${contrast(bg, fg).toFixed(2)}:1`);
+                }
+            }
+            assert.equal(blocks, [...css.matchAll(/--athena-tone-1:/g)].length);
+        });
     }
 });

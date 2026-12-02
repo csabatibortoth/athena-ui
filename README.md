@@ -495,6 +495,7 @@ const grid = generateGrid({ parent: "wrapper", columns: 3 });         // one col
 generateStat({ parent: grid, label: "Revenue", value: "$12k", delta: 8.2 });
 generateCard({ parent: grid, title: "Title", content: "Text or a Node", footer: "Footer", image: "a.jpg" });
 generateBadge({ parent: "wrapper", text: "new", variant: "success", pill: true });
+generateBadge({ parent: "wrapper", text: "doing", tone: 4 });          // tone 1..8: colour pairs for words an application names itself (see "Tones")
 generateAvatar({ parent: "wrapper", name: "Ada Lovelace", src: "ada.png" });   // initials without a working image
 generateTooltip(buttonElement, "Saves the form");
 generateLink({ parent: "wrapper", text: "Docs", href: "https://example.com", external: true });
@@ -727,6 +728,25 @@ range.getValue();     // { from: "2026-11-19T08:00", to: "...", preset: "24h" },
 
 Two `datetime-local` inputs and a list of presets (your own with `presets: [{ id, label, minutes }]`). Typing in an input makes it a custom range.
 `toLocalInput(date)` and `fromLocalInput(value)` convert between a Date and the value of such an input.
+
+### Tones, chips, toolbar, split, copy (2.14)
+
+```js
+generateBadge({ parent: "wrapper", text: "critical", tone: 6 });         // --athena-tone-1 ... -8 and -fg: 4.5:1 in light and dark; the text says the meaning, not the colour
+generateChip({ parent: "bar", text: "doing", count: 4, pressed: false, onclick: (event, on) => filter(on) });   // a toggle (aria-pressed, a tick when on)
+generateChip({ parent: "bar", text: "owner: anna", onRemove: () => clear() });                                    // a remove button (44 px on touch)
+generateToolbar({ parent: "wrapper", label: "Filters", content: [search, status], actions: [apply] });             // a labelled group that wraps
+const split = generateSplit({ parent: "wrapper", list: table, detail: "Select a row", listLabel: "Projects", detailLabel: "Project", stackAt: 720 });
+split.setDetail(card);                                                   // the detail is a live region; the panels stack when the split is narrower than stackAt
+generateCopyButton({ parent: "wrapper", getText: () => token, ariaLabel: "Copy the token" });                      // uses copyToClipboard and says "Copied"
+generateSecretRow({ parent: "wrapper", label: "API key", value: key, masked: true });                              // a box that selects with one click, Show / Hide, Copy
+generateStat({ parent: "wrapper", label: "Waiting", value: 3, href: "#/inbox" });                                  // the tile is a link (or onclick: an action)
+generateSidebar({ parent: "nav", items, collapsible: true, storageKey: "app.menu" });                              // wide screens: a button narrows it to icons; remembered
+generateTable({ parent: "wrapper", columns, rows, scroll: true, caption: "Zones" });                               // a wide table scrolls in its own focusable frame with an edge shadow
+generateChart({ parent: "wrapper", type: "line", series, legend: "html" });                                        // the legend is a list of buttons beside the drawing
+```
+
+A tone (1 to 8) is for words the application names itself (a status, a priority, a kind). Another number is ignored. In a collapsed sidebar the text of a link stays in the page for screen readers and is its tooltip; a link without an `icon` shows the first letter of its label; items with `children` are not offered while it is narrow; below 769 px the menu button is used instead.
 
 ### Page parts and formatting
 

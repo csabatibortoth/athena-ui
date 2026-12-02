@@ -72,6 +72,8 @@ const compare = (a, b) =>
  * @param {number} [options.chunkSize=50] rows per request of a data source with `virtual`
  * @param {boolean} [options.animateRows=false] rows slide to their new place when the table is sorted, filtered or changes page, and new rows fade in
  *        (at most 60 rows are animated, none under reduced motion, none in a virtual table)
+ * @param {boolean} [options.scroll=false] a table wider than its parent scrolls sideways inside a frame: it can be focused and scrolled with the arrow keys,
+ *        has the caption as its name, and an edge shadow shows on the side where more of the table is hidden (it is not for `virtual`, which has its own frame)
  * @param {boolean|number} [options.stack=false] a narrow table shows every row as a block, with the label of the column next to each value (no sideways scrolling).
  *        true: when the table is narrower than 600 px; a number: the width in px below which it stacks. It follows the width of the table, not of the screen,
  *        and the table gets the class `is-stacked` while it is stacked. Not for virtual tables (their rows have a fixed height).
@@ -117,6 +119,14 @@ export function generateTable(options = {}) {
 
     const root = el("div", "athena-table-wrapper");
     root.id = id;
+    // `scroll`: a wide table scrolls sideways inside its own frame. The frame can be focused (so the arrow keys scroll it), has a name, and shows a
+    // shadow at the edge where there is more to see.
+    if (options.scroll && !virtual) {
+        root.classList.add("athena-table-scrollable");
+        root.tabIndex = 0;
+        root.setAttribute("role", "region");
+        root.setAttribute("aria-label", options.caption ?? id);
+    }
     const table = el("table", `athena-table ${options.class ?? ""}`.trim());
     if (resizableColumns) table.classList.add("athena-table-resizable");
     if (options.density === "compact") table.classList.add("athena-table-compact");
