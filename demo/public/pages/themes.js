@@ -1,5 +1,5 @@
 import { generateThemePicker } from "/athena/theme.js";
-import { generatePageHeader, generateCard, generateStat } from "/athena/components.js";
+import { generatePageHeader, generateCard, generateStat, generateBadge, generateChip, generateToolbar, generateSplit, generateCopyButton, generateSecretRow } from "/athena/components.js";
 import { generateButton, generateField } from "/athena/forms.js";
 import { generateChart } from "/athena/chart.js";
 import { getLocale } from "/athena/i18n.js";
@@ -42,6 +42,21 @@ export default async function themes(context, { app, manager, setLanguage }) {
     for (const name of ["bg", "surface", "accent", "success", "warning", "danger", "info"]) swatches.append(el("div", { class: `demo-swatch demo-swatch-${name}`, text: name }));
     grid.append(swatches);
     generateChart({ parent: sample, type: "bar", title: "Series colours follow the theme", width: 520, height: 240, labels: ["A", "B", "C", "D"], series: [{ name: "One", data: [3, 5, 2, 4] }, { name: "Two", data: [2, 3, 4, 1] }, { name: "Three", data: [4, 1, 3, 5] }] });
+
+    const parts = block(root, "Tones and small parts", "Eight colour pairs for words an application names itself (status, priority, kind): the text says the meaning, the colour only helps. Chips, a toolbar, a split and a value to copy use the same tokens.");
+    const tones = el("div", { class: "demo-row" });
+    parts.append(tones);
+    ["backlog", "todo", "doing", "review", "blocked", "done", "dropped", "critical"].forEach((text, index) => generateBadge({ parent: tones, text, tone: index + 1, pill: true }));
+    const chips = el("div", { class: "demo-row" });
+    parts.append(chips);
+    generateChip({ parent: chips, text: "doing", count: 4, tone: 3, pressed: true, onclick: () => {} });
+    generateChip({ parent: chips, text: "blocked", count: 2, tone: 6, pressed: false, onclick: () => {} });
+    generateChip({ parent: chips, text: "owner: anna", onRemove: () => {} });
+    const bar = generateToolbar({ parent: parts, label: "Example filters" });
+    generateField({ parent: bar.start, name: "demo-search", label: "Search", type: "text" });
+    generateCopyButton({ parent: bar.end, text: "athena-ui-js", ariaLabel: "Copy the package name" });
+    generateSplit({ parent: parts, list: "A list on the left", detail: "Its detail on the right: the panels stack when this box is narrow.", listLabel: "List", detailLabel: "Detail" });
+    generateSecretRow({ parent: parts, label: "API key", value: "demo-0123456789abcdef", masked: true });
 
     const language = block(root, "Language", "The texts of Athena UI itself (buttons, validation messages, table and dialog texts) follow the language. The texts of this demo stay English.");
     const field = generateField({ parent: language, name: "language", label: "Language", type: "select", options: [{ value: "en", text: "English" }, { value: "hu", text: "Magyar" }], value: getLocale().split("-")[0] });
