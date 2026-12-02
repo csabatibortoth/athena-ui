@@ -4,7 +4,7 @@ A small, dependency-free UI framework written as ES modules. It ships the buildi
 charts, dialogs, menus, a router and themes, a dashboard of widgets, a Kanban board, a code editor and more. Use single components from their own
 entry points, or let one `init()` call generate the page layout (header, menu, content wrapper, footer) with its theme.
 
-Current version: **2.13.2**
+Current version: **2.14.0**
 
 [Quick start](#usage) · [API](#api) · [Components](#charts) · [Themes](#themes) · [Tests](#tests) · [Release notes](#releases)
 
@@ -1041,6 +1041,16 @@ tests/                      unit tests (Node) and browser tests (headless Chrome
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details
 
 ## Releases
+
+ ### 2.14.0
+
+  - **Badge tones** (ATH-60): `generateBadge({tone: 1..8})` and the tokens `--athena-tone-1` to `-8` with `-fg`: colour pairs for words an application names itself (a status, a priority, a kind), 4.5:1 in light and dark (a test checks every pair in every theme block). The text says the meaning, not the colour.
+  - **New small parts**: `generateChip` (a toggle, a button, a count, a remove button; ATH-65), `generateToolbar` (ATH-63), `generateSplit` (list and detail, stacks when narrow; ATH-64), `generateCopyButton` and `generateSecretRow` (masked value, Show / Hide, Copy; ATH-61).
+  - **Options on existing parts**: `generateSidebar({collapsible, storageKey, collapsed})` and `collapse()` (a wide screen narrows the menu to its icons; ATH-66), `generateTable({scroll})` (a wide table scrolls in its own focusable frame; a named region only with a caption or `label`; ATH-67), `generateChart({legend: "html"})` (the legend as a list of buttons beside the drawing; ATH-68), `generateStat({href | onclick})` (the tile is a link or an action; an unsafe address leaves a plain tile; ATH-69).
+  - New translations (English, Hungarian) for Copy, Remove, Show, Hide, Collapse and Expand the menu, Series.
+  - Size budgets: `./menu` 38,000 and `./components` 33,500 bytes gzip (were 34,000 and 30,000), raised by the user's decision; the main bundle is at about 165,475 of 167,500.
+  - Not in this release: the apps (Samverk, Heimdall, Odin) do not use the new parts yet; no sticky header for the scrolling table; a collapsed sidebar does not offer items with children.
+  - No breaking change.
 
  ### 2.13.2
 
