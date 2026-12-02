@@ -658,6 +658,10 @@ test("menu: links and buttons, active item, navigation only by people, group wit
     home.focus();
     key(home, "ArrowRight");
     equal(document.activeElement, toggle);
+    key(toggle, "End");
+    equal(document.activeElement, $1("[data-id=user]", nav), "End goes to the last item of the top level (ATH-56)");
+    key(document.activeElement, "Home");
+    equal(document.activeElement, home, "Home goes to the first item of the top level (ATH-56)");
     menu.update({ items: [{ id: "only", label: "Only" }] });
     equal($$(".menu-item", nav).length, 1);
     menu.destroy();

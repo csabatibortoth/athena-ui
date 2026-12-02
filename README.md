@@ -417,7 +417,7 @@ init({
 ```
 
 A submenu opens with a click, Enter, Space or the Down arrow, closes with Esc, a click outside or by choosing an entry,
-and supports the arrow keys, Home and End. The same works in the footer menu.
+and supports the arrow keys, Home and End. On the top level the arrow keys, Home and End move along the bar or rail (Home: first item, End: last). The same works in the footer menu.
 
 ### Menu component
 
