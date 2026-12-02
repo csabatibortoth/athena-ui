@@ -4,7 +4,7 @@ A small, dependency-free UI framework written as ES modules. It ships the buildi
 charts, dialogs, menus, a router and themes, a dashboard of widgets, a Kanban board, a code editor and more. Use single components from their own
 entry points, or let one `init()` call generate the page layout (header, menu, content wrapper, footer) with its theme.
 
-Current version: **2.13.1**
+Current version: **2.13.2**
 
 [Quick start](#usage) · [API](#api) · [Components](#charts) · [Themes](#themes) · [Tests](#tests) · [Release notes](#releases)
 
@@ -1021,6 +1021,12 @@ tests/                      unit tests (Node) and browser tests (headless Chrome
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details
 
 ## Releases
+
+ ### 2.13.2
+
+  - **Menu**: Home and End on the top level go to the first and the last item (ATH-56).
+  - **Board**: the placeholder of a dragged card slides to its new place (not under reduced motion); the cards around it still jump. The drop-target highlight while the board scrolls under a still pointer is now covered by a test (ATH-57).
+  - No API change.
 
  ### 2.13.1
 
