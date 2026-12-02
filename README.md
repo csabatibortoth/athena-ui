@@ -4,7 +4,7 @@ A small, dependency-free UI framework written as ES modules. It ships the buildi
 charts, dialogs, menus, a router and themes, a dashboard of widgets, a Kanban board, a code editor and more. Use single components from their own
 entry points, or let one `init()` call generate the page layout (header, menu, content wrapper, footer) with its theme.
 
-Current version: **2.13.1**
+Current version: **2.13.2**
 
 [Quick start](#usage) · [API](#api) · [Components](#charts) · [Themes](#themes) · [Tests](#tests) · [Release notes](#releases)
 
@@ -417,7 +417,7 @@ init({
 ```
 
 A submenu opens with a click, Enter, Space or the Down arrow, closes with Esc, a click outside or by choosing an entry,
-and supports the arrow keys, Home and End. The same works in the footer menu.
+and supports the arrow keys, Home and End. On the top level the arrow keys, Home and End move along the bar or rail (Home: first item, End: last). The same works in the footer menu.
 
 ### Menu component
 
@@ -853,7 +853,7 @@ const board = createBoard({
 board.update({ cards: freshFromTheServer });                  // the cards that stay keep their element and the focus
 ```
 
-- **Mouse**: press a card and move; a ghost follows, a dashed placeholder shows where it lands, the board scrolls near its edges, Escape cancels. A press that does not travel 5 pixels is a click. Links, buttons and other controls inside a card are theirs.
+- **Mouse**: press a card and move; a ghost follows, a dashed placeholder shows where it lands (and slides there, unless the person wants reduced motion), the board scrolls near its edges and the column under the pointer stays marked while it does, Escape cancels. A press that does not travel 5 pixels is a click. Links, buttons and other controls inside a card are theirs.
 - **Touch**: the little handle on the left of a card drags (a finger on the card itself scrolls the page).
 - **Keyboard**: arrows move the focus between cards (one tab stop for the board); Space picks a card up, the arrows move it (Home and End to the ends of a column), Space or Enter drops it, Escape cancels, Enter on a card that is not picked up opens it. Every step is announced to screen readers (`translate("board.*")`, English and Hungarian are built in).
 - **Columns** fold with their button (`collapsible: false` removes it) and still take cards when folded; `collapsed: ["done"]` starts folded.
@@ -1021,6 +1021,12 @@ tests/                      unit tests (Node) and browser tests (headless Chrome
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details
 
 ## Releases
+
+ ### 2.13.2
+
+  - **Menu**: Home and End on the top level go to the first and the last item (ATH-56).
+  - **Board**: the placeholder of a dragged card slides to its new place (not under reduced motion); the cards around it still jump. The drop-target highlight while the board scrolls under a still pointer is now covered by a test (ATH-57).
+  - No API change.
 
  ### 2.13.1
 

@@ -658,6 +658,10 @@ test("menu: links and buttons, active item, navigation only by people, group wit
     home.focus();
     key(home, "ArrowRight");
     equal(document.activeElement, toggle);
+    key(toggle, "End");
+    equal(document.activeElement, $1("[data-id=user]", nav), "End goes to the last item of the top level (ATH-56)");
+    key(document.activeElement, "Home");
+    equal(document.activeElement, home, "Home goes to the first item of the top level (ATH-56)");
     menu.update({ items: [{ id: "only", label: "Only" }] });
     equal($$(".menu-item", nav).length, 1);
     menu.destroy();
@@ -4296,6 +4300,68 @@ test("board: a column folds and shows again (button, API); the application hears
     let range = false; try { board.collapse("nope"); } catch (error) { range = error instanceof RangeError; } assert(range);
     const none = A.createBoard({ element: $1("#bd"), columns: boardColumns, cards: [], collapsible: false });
     assert(!$1("#bd .board-fold"), "no fold button when it is switched off"); none.destroy();
+    boardCleanup(board);
+});
+
+test("board: the drop target follows the board while it scrolls under a pointer that stands still (ATH-57)", async () => {
+    const board = makeBoard({});
+    const host = $1("#bd"); host.style.width = "420px";
+    assert(host.scrollWidth > host.clientWidth, "the board scrolls sideways in 420 px");
+    const a = cardNode("a"); const from = middleOf(a); const box = host.getBoundingClientRect();
+    const x = box.right - 8; const y = from.y;
+    mouse("pointerdown", a, from.x, from.y); mouse("pointermove", a, x, y);
+    const marked = () => $$("#bd .board-column.is-drop-target").map(node => node.dataset.columnId).join();
+    const under = () => document.elementsFromPoint(x, y).find(node => node.classList?.contains("board-column"))?.dataset.columnId;
+    await frame(); const first = marked();
+    for (let i = 0; i < 40 && host.scrollLeft < host.scrollWidth - host.clientWidth - 2; i++) await frame();
+    assert(host.scrollLeft > 0, "the board scrolled by itself near its edge");
+    equal(marked(), under(), "the marked column is the one under the pointer after the scroll (first: " + first + ")");
+    assert(marked().split(",").length === 1, "one column is marked");
+    mouse("pointerup", a, x, y); await tick(5);
+    host.style.width = "";
+    boardCleanup(board);
+});
+
+test("board: the placeholder slides to its new place with full motion, and stays still under reduced motion (ATH-57)", async () => {
+    const before = document.documentElement.dataset.motion;
+    const run = async motion => {
+        document.documentElement.dataset.motion = motion;
+        const board = makeBoard({});
+        const a = cardNode("a"); const from = middleOf(a); const doing = middleOf($1('#bd .board-column[data-column-id="doing"]'));
+        const d = middleOf(cardNode("d")); const e = middleOf(cardNode("e"));
+        mouse("pointerdown", a, from.x, from.y); mouse("pointermove", a, doing.x, d.rect.top + 4); await frame();
+        const placeholder = $1("#bd .board-placeholder"); assert(placeholder, "a placeholder");
+        placeholder.getAnimations().forEach(animation => animation.finish());
+        mouse("pointermove", a, doing.x, e.rect.bottom - 4); await frame();
+        const count = placeholder.getAnimations().length;
+        mouse("pointerup", a, doing.x, e.rect.bottom - 4); await tick(5);
+        boardCleanup(board);
+        return count;
+    };
+    try {
+        assert(await run("full") > 0, "with full motion the placeholder slides when it moves to another place");
+        equal(await run("reduce"), 0, "under reduced motion it does not slide");
+    } finally {
+        if (before === undefined) delete document.documentElement.dataset.motion; else document.documentElement.dataset.motion = before;
+    }
+});
+
+test("board: the drop target follows the board while it scrolls under a pointer that stands still (ATH-57)", async () => {
+    const board = makeBoard({});
+    const host = $1("#bd"); host.style.width = "420px";
+    assert(host.scrollWidth > host.clientWidth, "the board scrolls sideways in 420 px");
+    const a = cardNode("a"); const from = middleOf(a); const box = host.getBoundingClientRect();
+    const x = box.right - 8; const y = from.y;
+    mouse("pointerdown", a, from.x, from.y); mouse("pointermove", a, x, y);
+    const marked = () => $$("#bd .board-column.is-drop-target").map(node => node.dataset.columnId).join();
+    const under = () => document.elementsFromPoint(x, y).find(node => node.classList?.contains("board-column"))?.dataset.columnId;
+    await frame(); const first = marked();
+    for (let i = 0; i < 40 && host.scrollLeft < host.scrollWidth - host.clientWidth - 2; i++) await frame();
+    assert(host.scrollLeft > 0, "the board scrolled by itself near its edge");
+    equal(marked(), under(), "the marked column is the one under the pointer after the scroll (first: " + first + ")");
+    assert(marked().split(",").length === 1, "one column is marked");
+    mouse("pointerup", a, x, y); await tick(5);
+    host.style.width = "";
     boardCleanup(board);
 });
 
