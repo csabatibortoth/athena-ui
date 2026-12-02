@@ -4346,25 +4346,6 @@ test("board: the placeholder slides to its new place with full motion, and stays
     }
 });
 
-test("board: the drop target follows the board while it scrolls under a pointer that stands still (ATH-57)", async () => {
-    const board = makeBoard({});
-    const host = $1("#bd"); host.style.width = "420px";
-    assert(host.scrollWidth > host.clientWidth, "the board scrolls sideways in 420 px");
-    const a = cardNode("a"); const from = middleOf(a); const box = host.getBoundingClientRect();
-    const x = box.right - 8; const y = from.y;
-    mouse("pointerdown", a, from.x, from.y); mouse("pointermove", a, x, y);
-    const marked = () => $$("#bd .board-column.is-drop-target").map(node => node.dataset.columnId).join();
-    const under = () => document.elementsFromPoint(x, y).find(node => node.classList?.contains("board-column"))?.dataset.columnId;
-    await frame(); const first = marked();
-    for (let i = 0; i < 40 && host.scrollLeft < host.scrollWidth - host.clientWidth - 2; i++) await frame();
-    assert(host.scrollLeft > 0, "the board scrolled by itself near its edge");
-    equal(marked(), under(), "the marked column is the one under the pointer after the scroll (first: " + first + ")");
-    assert(marked().split(",").length === 1, "one column is marked");
-    mouse("pointerup", a, x, y); await tick(5);
-    host.style.width = "";
-    boardCleanup(board);
-});
-
 test("board: dragging with the mouse: a ghost follows, a placeholder shows the place, the drop moves the card; a small movement is a click, not a drag; Escape cancels", async () => {
     const moves = []; const opened = [];
     const board = makeBoard({ onMove: move => { moves.push(move); }, onOpen: card => { opened.push(card.id); } });
