@@ -7,6 +7,7 @@ import { asHandle, cx, el, mount, resolveElement, setContent, uid } from "../../
 import { generateBreadcrumbs } from "../navigationGenerator/navigationGenerator.js";
 import { copyToClipboard, generateSpinner } from "../feedbackGenerator/feedbackGenerator.js";
 import { translate } from "../../core/i18n.js";
+import { isSafeUrl } from "../../core/sanitize.js";
 import { closePopover, followAnchor, openPopover, placePopover, settlePopover, supportsPopover } from "../../core/popover.js";
 
 /**
@@ -163,15 +164,16 @@ export function generateStat(options = {}) {
     const valueText = document.createTextNode(String(options.value ?? ""));
     const toneWord = el("span", { class: "athena-visually-hidden" });
     const value = el("div", { class: "stat-value" }, valueText, toneWord);
-    const interactive = Boolean(options.href || options.onclick);
+    const href = options.href && isSafeUrl(options.href) ? options.href : undefined;   // an unsafe address makes it a plain tile, not a link that goes nowhere
+    const interactive = Boolean(href || options.onclick);
     const element = el(interactive ? "a" : "div", {
         id: options.id,
         class: cx("stat", interactive && "stat-link", options.class),
-        attrs: interactive ? { href: options.href ?? "#" } : {}
+        attrs: interactive ? { href: href ?? "#" } : {}
     }, el("div", { class: "stat-label", text: options.label }), value);
     if (interactive) {
         element.addEventListener("click", event => {
-            if (!options.href) event.preventDefault();
+            if (!href) event.preventDefault();
             options.onclick?.(event);
         });
     }
@@ -393,8 +395,12 @@ export function generateCopyButton(options = {}) {
         const copied = await copyToClipboard(options.getText ? options.getText() : options.text ?? "", { message: options.message });
         if (copied) {
             element.textContent = translate("copied");
+            if (options.ariaLabel) element.setAttribute("aria-label", translate("copied"));   // the state change is on the button itself
             clearTimeout(timer);
-            timer = setTimeout(() => { element.textContent = label; }, 1500);
+            timer = setTimeout(() => {
+                element.textContent = label;
+                if (options.ariaLabel) element.setAttribute("aria-label", options.ariaLabel);
+            }, 1500);
         }
         options.onCopy?.(copied);
     });
@@ -410,7 +416,7 @@ export function generateCopyButton(options = {}) {
  * @param {string|Element} [options.parent]
  * @param {string} options.label what it is ("API key")
  * @param {string} options.value
- * @param {boolean} [options.masked=false] shows dots until the person asks to see it (the copy button copies the real value)
+ * @param {boolean} [options.masked=false] shows 12 dots (not the length) until the person asks to see it (the copy button copies the real value)
  * @returns {{element: HTMLElement, setValue: Function}}
  */
 export function generateSecretRow(options = {}) {
@@ -421,7 +427,7 @@ export function generateSecretRow(options = {}) {
     const box = el("code", { class: "secret-value", attrs: { "aria-labelledby": labelId } });
     const reveal = options.masked ? el("button", { class: "athena-button button-secondary", attrs: { type: "button", "aria-pressed": "false" } }) : null;
     const draw = () => {
-        box.textContent = shown ? value : "•".repeat(Math.min(Math.max(value.length, 8), 32));
+        box.textContent = shown ? value : "•".repeat(12);
         if (reveal) { reveal.textContent = translate(shown ? "secret.hide" : "secret.show"); reveal.setAttribute("aria-pressed", String(shown)); }
     };
     reveal?.addEventListener("click", () => { shown = !shown; draw(); });

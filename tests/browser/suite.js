@@ -4488,7 +4488,7 @@ test("stat: with href it is a link, with onclick an in-page action, otherwise a 
     equal(clicks, 1);
     equal(action.element.getAttribute("href"), "#");
     const bad = A.generateStat({ parent: "wrapper", label: "x", value: 1, href: "javascript:alert(1)" });
-    assert(!(bad.element.getAttribute("href") ?? "").startsWith("javascript"), "an unsafe address is refused");
+    equal(bad.element.tagName, "DIV", "an unsafe address leaves a plain tile, not a dead link");
     link.setValue(9);
     assert($1(".stat-value", link.element).textContent.startsWith("9"), "still updates");
 });
@@ -4580,6 +4580,7 @@ test("copy button and secret row: copy the text, say so, mask until shown, and k
         await tick(30);
         equal(copied[0], "abc");
         equal(button.element.textContent, "Copied", "the button says it worked");
+        equal(button.element.getAttribute("aria-label"), "Copied", "also for a screen reader that reads the aria-label");
         const later = A.generateCopyButton({ parent: "wrapper", getText: () => "late" });
         later.element.click();
         await tick(30);
@@ -4590,6 +4591,7 @@ test("copy button and secret row: copy the text, say so, mask until shown, and k
         const row = A.generateSecretRow({ parent: "wrapper", label: "API key", value: secret, masked: true });
         const box = $1(".secret-value", row.element);
         assert(!box.textContent.includes("sk-"), "masked: the value is not in the page");
+        equal(box.textContent.length, 12, "masked: a fixed number of dots, not the length of the value");
         equal(box.getAttribute("aria-labelledby"), $1(".secret-label", row.element).id, "the box is named by its label");
         const [reveal, copy] = $$("button", row.element);
         equal(reveal.getAttribute("aria-pressed"), "false");
@@ -4653,6 +4655,7 @@ test("table: scroll gives a wide table its own focusable, named frame that scrol
     const row = Object.fromEntries(columns.map(col => [col.key, "a fairly long value"]));
     A.generateTable({ parent: "ts-box", id: "ts-table", scroll: true, caption: "Zones", columns, rows: [row, row] });
     A.generateTable({ parent: "ts-box", id: "ts-plain", columns, rows: [row] });
+    A.generateTable({ parent: "ts-box", id: "ts-unnamed", scroll: true, columns, rows: [row] });
     await tick(60);
     const root = document.getElementById("ts-table");
     equal(root.tabIndex, 0);
@@ -4666,6 +4669,8 @@ test("table: scroll gives a wide table its own focusable, named frame that scrol
     equal(document.activeElement, root);
     root.scrollLeft = 40;
     assert(root.scrollLeft > 0, "it scrolls");
+    equal(document.getElementById("ts-unnamed").tabIndex, 0, "unnamed: still focusable");
+    equal(document.getElementById("ts-unnamed").hasAttribute("role"), false, "unnamed: not announced as a region called \"ts-unnamed\"");
     equal(document.getElementById("ts-plain").tabIndex, -1, "without the option nothing changes");
     equal(document.getElementById("ts-plain").classList.contains("athena-table-scrollable"), false);
     A.generateTable({ parent: "ts-box", id: "ts-virtual", scroll: true, virtual: { height: 120, rowHeight: 30 }, columns: [{ key: "a" }], rows: [{ a: 1 }] });

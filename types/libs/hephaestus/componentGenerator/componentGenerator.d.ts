@@ -258,7 +258,7 @@ export function generateCopyButton(options?: {
  * @param {string|Element} [options.parent]
  * @param {string} options.label what it is ("API key")
  * @param {string} options.value
- * @param {boolean} [options.masked=false] shows dots until the person asks to see it (the copy button copies the real value)
+ * @param {boolean} [options.masked=false] shows 12 dots (not the length) until the person asks to see it (the copy button copies the real value)
  * @returns {{element: HTMLElement, setValue: Function}}
  */
 export function generateSecretRow(options?: {
