@@ -14,6 +14,7 @@ const app = await createApp({
 
 const manager = createThemeManager({
     themes: [
+        { id: "studio", name: "Studio", description: "The look of this demo: a soft canvas, white cards, one indigo accent" },
         { id: "athena", name: "Athena", description: "The plain blue and grey of Athena UI" },
         { id: "contrast", name: "High contrast", description: "Black and white with strong borders" },
         { id: "ocean", name: "Ocean", description: "A theme of this demo: two blocks of tokens" },
