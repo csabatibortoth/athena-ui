@@ -113,9 +113,10 @@ export function generateBadge(options = {}) {
 // 1..8 as a whole number, or 0 (no tone)
 const toneOf = tone => (Number.isInteger(tone) && tone >= 1 && tone <= 8 ? tone : 0);
 
-// Up to two initials of a name: "Ada Lovelace" -> "AL"
+// "Ada Lovelace" -> "AL", "anna" -> "AN" (letters and digits of any alphabet)
 export function initialsOf(name = "") {
-    return name.trim().split(/\s+/).filter(Boolean).slice(0, 2).map(word => [...word][0].toUpperCase()).join("");
+    const words = `${name ?? ""}`.split(/\s+/).map(w => w.match(/[\p{L}\p{N}]/gu)).filter(Boolean);
+    return (words.length === 1 ? words[0].slice(0, 2) : words.slice(0, 2).map(w => w[0])).join("").toUpperCase();
 }
 
 /**
@@ -126,13 +127,14 @@ export function initialsOf(name = "") {
  * @param {string} [options.name]
  * @param {string} [options.src]
  * @param {"small"|"large"} [options.size]
+ * @param {boolean} [options.decorative] the name is written next to it: aria-hidden
  * @returns {HTMLElement}
  */
 export function generateAvatar(options = {}) {
     const avatar = el("span", {
         id: options.id,
         class: cx("avatar", options.size && `avatar-${options.size}`, options.class),
-        attrs: { role: "img", "aria-label": options.name ?? "avatar" }
+        attrs: options.decorative ? { "aria-hidden": "true" } : { role: "img", "aria-label": options.name ?? "avatar" }
     });
     const showInitials = () => avatar.replaceChildren(el("span", { text: initialsOf(options.name), attrs: { "aria-hidden": "true" } }));
     if (options.src) {

@@ -39,6 +39,27 @@ test("components render safely", () => {
     assert(!$1("i, b", card.element) && card.element.textContent.includes("<i>y</i>"), "content must be text");
 });
 
+test("avatar (ATH-70): two initials also of a one-word name, any alphabet, and a decorative avatar is hidden from screen readers", () => {
+    const initials = name => A.generateAvatar({ parent: "wrapper", name }).textContent;
+    equal(initials("anna"), "AN");
+    equal(initials("Ada Lovelace"), "AL");
+    equal(initials("  Anna   Maria Kiss "), "AM");
+    equal(initials("Ötvös"), "ÖT");
+    equal(initials("Ж"), "Ж");
+    equal(initials("(bot) phil"), "BP");
+    equal(initials("agent-7"), "AG");
+    equal(initials("7"), "7");
+    equal(initials(""), "");
+    equal(initials(undefined), "");
+    const named = A.generateAvatar({ parent: "wrapper", name: "Anna Kiss" });
+    assert(named.getAttribute("role") === "img" && named.getAttribute("aria-label") === "Anna Kiss" && !named.hasAttribute("aria-hidden"), "an avatar on its own is an image with the name");
+    const decorative = A.generateAvatar({ parent: "wrapper", name: "Anna Kiss", decorative: true });
+    assert(decorative.getAttribute("aria-hidden") === "true" && !decorative.hasAttribute("role") && !decorative.hasAttribute("aria-label"), "next to the name it is hidden");
+    equal(decorative.textContent, "AK");
+    const nav = A.generateMenu({ parent: "wrapper", items: [{ id: "u", label: "phil", avatar: { name: "phil" } }] }).element;
+    equal($1(".menu-avatar", nav).textContent, "PH");
+});
+
 test("theme switch replaces the stylesheet", async () => {
     await A.setTheme({ id: 1 });
     equal($$("link[data-athena-theme]").length, 1);

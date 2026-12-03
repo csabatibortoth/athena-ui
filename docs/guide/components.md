@@ -10,13 +10,18 @@ generateStat({ parent: grid, label: "Revenue", value: "$12k", delta: 8.2 });
 generateCard({ parent: grid, title: "Title", content: "Text or a Node", footer: "Footer", image: "a.jpg" });
 generateBadge({ parent: "wrapper", text: "new", variant: "success", pill: true });
 generateBadge({ parent: "wrapper", text: "doing", tone: 4 });          // tone 1..8: colour pairs for words an application names itself (see "Tones")
-generateAvatar({ parent: "wrapper", name: "Ada Lovelace", src: "ada.png" });   // initials without a working image
+generateAvatar({ parent: "wrapper", name: "Ada Lovelace", src: "ada.png" });   // initials without a working image: "AL"
+generateAvatar({ parent: "wrapper", name: "anna", decorative: true });          // "AN"; the name is written next to it: hidden from screen readers
 generateTooltip(buttonElement, "Saves the form");
 generateLink({ parent: "wrapper", text: "Docs", href: "https://example.com", external: true });
 generateSection({ parent: "wrapper", title: "Section", level: 2, content: "..." });
 ```
 
 `parent` is the id of an element or the element itself. String content is always inserted as text.
+
+An avatar shows two initials (letters and digits of any alphabet): the first letters of the first two words, or the first two letters of a
+one-word name ("anna" is "AN"; older versions gave "A"). The avatar of a menu item uses the same initials. On its own an avatar is an image named
+by `name` (`role="img"`); with `decorative: true` (next to the written name) it is `aria-hidden`, so a screen reader does not say the name twice.
 
 ## Tones, chips, toolbar, split, copy (2.14)
 
