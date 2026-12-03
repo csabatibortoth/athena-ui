@@ -4,7 +4,7 @@ A small, dependency-free UI framework written as ES modules. It ships the buildi
 charts, dialogs, menus, a router and themes, a dashboard of widgets, a Kanban board, a code editor and more. Use single components from their own
 entry points, or let one `init()` call generate the page layout (header, menu, content wrapper, footer) with its theme.
 
-Current version: **2.14.0**
+Current version: **2.15.0**
 
 [Quick start](#usage) · [**Guide**](#guide) · [API](docs/guide/api.md#api) · [Themes](docs/guide/themes-and-styling.md#themes) · [Tests](#tests) · [Release notes](#releases)
 
@@ -205,6 +205,22 @@ tests/                      unit tests (Node) and browser tests (headless Chrome
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details
 
 ## Releases
+
+ ### 2.15.0
+
+  - **Visible changes in every application** (check your screens):
+    - **Field edges are darker** (ATH-59): input, select, textarea, the multiple combobox and the code editor's find box use the new token `--athena-field-border` (light `#858585`, dark `#6b7280`), 3:1 as WCAG 1.4.11 asks; it was `--athena-line` (`#ccc`, 1.6:1). A theme of yours that does not set the token keeps `--athena-line`.
+    - **Chart series colours 2 to 4 are darker in light mode** (ATH-73): `--athena-series-1` to `-8`, with a light and a dark set, 3:1 against the page (the old fallbacks had 1.6:1 to 2.4:1). An application's own `--series-N` still wins.
+    - **A one-word name gives two initials** (ATH-70): `initialsOf` ("anna" is now "AN", was "A"), in `generateAvatar` and the menu avatar; only letters and digits of any alphabet count.
+    - **A long CSS tooltip wraps** within 20rem instead of running off a narrow screen (ATH-73).
+  - **New options**: `createRouter({ keepPage })` and `navigate(path, { keepPage })`: the old page stays until the next one is drawn, with `context.outlet`, `context.signal` (aborted by a newer navigation) and a loading state after `loadingDelay` (ATH-52); `generateMenu({ equalTabs })`: bottom tabs of equal width on phones (ATH-51); `generateAvatar({ decorative })` (aria-hidden next to a written name, ATH-70).
+  - **Warnings**: a parent that is given but not found is warned about once in the console (`resolveParent`, exported from the root and `./dom`); the component still lands at the end of the page (ATH-72).
+  - **Fixed**: Enter during an IME composition no longer submits `promptDialog` or finishes a table cell edit (ATH-71). The dark tokens have one source; `setTheme({ id: 1 })` lacked 18 of them (light focus ring and code colours in dark) (ATH-74).
+  - **Tokens**: `--athena-z-sheet`, `-bar`, `-dropdown`, `-submenu`, `-overlay`, `-tooltip`, `-toast` (the old values, 20 to 2000), `--athena-tooltip-bg/-fg`, `--athena-switch-knob` (ATH-73, ATH-74).
+  - **Deprecated, nothing removed**: `openModal` / `closeModal` (use `showDialog`), `generateContaninerForElements` (use the correctly spelled `generateContainerForElements`), `generateBasicMenu` for new code (ATH-76).
+  - **Docs**: the component guide moved from the README to `docs/guide/` (12 pages, in the npm package); release notes of 1.3.0 and older are in `docs/releases-before-2.0.md` (ATH-79). Demo: the new default theme "Studio" (ATH-80). The browser suite is split per area (ATH-77).
+  - Size budget `./app` 43,200 bytes gzip (was 43,000; the user's decision).
+  - No breaking change.
 
  ### 2.14.0
 
