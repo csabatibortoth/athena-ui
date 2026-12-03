@@ -22,7 +22,7 @@ select,
 textarea {
     background-color: var(--athena-bg);
     color: var(--athena-fg);
-    border: var(--athena-border-width) solid var(--athena-line);
+    border: var(--athena-border-width) solid var(--athena-field-border, var(--athena-line));
     border-radius: 3px;
     padding: 4px 6px;
     font: inherit;
@@ -975,7 +975,7 @@ dialog.dialog::backdrop {
 
 .combobox-multiple {
     padding: 2px 4px;
-    border: var(--athena-border-width) solid var(--athena-line);
+    border: var(--athena-border-width) solid var(--athena-field-border, var(--athena-line));
     border-radius: 3px;
     background-color: var(--athena-bg);
 }
@@ -3436,7 +3436,7 @@ dialog.dialog[open]::backdrop {
     flex: 1;
     min-width: 8rem;
     padding: 3px 6px;
-    border: var(--athena-border-width) solid var(--athena-line);
+    border: var(--athena-border-width) solid var(--athena-field-border, var(--athena-line));
     border-radius: var(--athena-radius);
     background: var(--athena-bg);
     color: var(--athena-fg);

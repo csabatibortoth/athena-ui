@@ -20,6 +20,7 @@
    --athena-bg / --athena-fg        page background and text
    --athena-muted                   secondary text (keep 4.5 : 1 against --athena-bg)
    --athena-line / --athena-border  borders and dividers
+   --athena-field-border            the edge of inputs, selects and text areas (3 : 1 against --athena-bg and --athena-surface)
    --athena-surface / -alt          cards, table heads, striped rows
    --athena-hover                   hovered and selected rows, menu items
    --athena-overlay                 the dim layer behind a dialog
@@ -42,6 +43,7 @@
     --athena-muted: #5c5c5c;
     --athena-border: #000;
     --athena-line: #ccc;
+    --athena-field-border: #858585;
     --athena-surface: #f2f2f2;
     --athena-surface-alt: #fafafa;
     --athena-hover: #e8f0fe;
@@ -66,6 +68,7 @@
     --athena-muted: #9aa3ad;
     --athena-border: #3a3f47;
     --athena-line: #3a3f47;
+    --athena-field-border: #6b7280;
     --athena-surface: #23272e;
     --athena-surface-alt: #1c1f25;
     --athena-hover: #2b3340;
@@ -92,6 +95,7 @@
     --athena-muted: #333;
     --athena-border: #000;
     --athena-line: #000;
+    --athena-field-border: #000;
     --athena-surface: #fff;
     --athena-surface-alt: #f0f0f0;
     --athena-hover: #ffe97a;
@@ -116,6 +120,7 @@
     --athena-muted: #d0d0d0;
     --athena-border: #fff;
     --athena-line: #fff;
+    --athena-field-border: #fff;
     --athena-surface: #000;
     --athena-surface-alt: #1a1a1a;
     --athena-hover: #3a3000;
@@ -143,6 +148,7 @@
         --athena-muted: #9aa3ad;
         --athena-border: #3a3f47;
         --athena-line: #3a3f47;
+        --athena-field-border: #6b7280;
         --athena-surface: #23272e;
         --athena-surface-alt: #1c1f25;
         --athena-hover: #2b3340;

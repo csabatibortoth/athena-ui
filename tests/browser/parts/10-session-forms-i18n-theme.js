@@ -86,3 +86,14 @@ test("theme: the layer tokens (ATH-74) give the z-index values of before, and an
         host.remove();
     }
 });
+
+test("fields (ATH-59): input, select, textarea, the multiple combobox and the find box of the code editor draw their edge with --athena-field-border", () => {
+    const box = document.createElement("div");
+    box.style.setProperty("--athena-field-border", "rgb(1, 2, 3)");
+    box.style.setProperty("--athena-line", "rgb(9, 9, 9)");
+    for (const html of ["input", "select", "textarea"]) box.append(document.createElement(html));
+    for (const name of ["combobox-multiple", "code-find-input"]) box.append(Object.assign(document.createElement("div"), { className: name }));
+    document.getElementById("wrapper").append(box);
+    for (const node of box.children) equal(getComputedStyle(node).borderTopColor, "rgb(1, 2, 3)", node.localName + "." + node.className);
+    equal(getComputedStyle(document.documentElement).getPropertyValue("--athena-field-border").trim(), "#858585", "the light default");
+});

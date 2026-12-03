@@ -80,7 +80,7 @@ generateThemePicker({ parent: "account-page", manager, previewModes: "both" }); 
 ```
 
 **The contract of a theme** (also at the top of `appearance.css`): a theme is a pair of CSS blocks that set the tokens
-`--athena-bg`, `-fg`, `-muted`, `-line`, `-border`, `-surface`, `-surface-alt`, `-hover`, `-overlay`, `-accent`, `-accent-fg`, `-focus`, `-danger`, `-success`, `-warning`, `-info`, the text on those four (`-danger-fg`, `-success-fg`, `-warning-fg`, `-info-fg`), `-shadow` and `--series-1` ... `--series-8`:
+`--athena-bg`, `-fg`, `-muted`, `-line`, `-border`, `-field-border` (the edge of a field: 3:1 against `-bg` and `-surface`, WCAG 1.4.11), `-surface`, `-surface-alt`, `-hover`, `-overlay`, `-accent`, `-accent-fg`, `-focus`, `-danger`, `-success`, `-warning`, `-info`, the text on those four (`-danger-fg`, `-success-fg`, `-warning-fg`, `-info-fg`), `-shadow` and `--series-1` ... `--series-8`:
 
 ```css
 [data-theme="ocean"][data-mode="light"] { --athena-bg: #f4f9fb; /* ... */ }

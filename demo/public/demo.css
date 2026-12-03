@@ -151,6 +151,7 @@ body {
     --athena-muted: #4b6772;
     --athena-border: #0e2a35;
     --athena-line: #bcd4dc;
+    --athena-field-border: #5f8592;
     --athena-surface: #e3f0f4;
     --athena-surface-alt: #eef6f8;
     --athena-hover: #d3ebf2;
@@ -175,6 +176,7 @@ body {
     --athena-muted: #94b0ba;
     --athena-border: #2b4a56;
     --athena-line: #244250;
+    --athena-field-border: #4f7482;
     --athena-surface: #102731;
     --athena-surface-alt: #0c1f27;
     --athena-hover: #17394a;
@@ -291,6 +293,7 @@ body {
     --athena-muted: #b9a9d6;
     --athena-border: #cc99cc;
     --athena-line: #5c4a73;
+    --athena-field-border: #8a7aa6;
     --athena-surface: #17121f;
     --athena-surface-alt: #0d0a12;
     --athena-hover: #2d2140;
@@ -315,6 +318,7 @@ body {
     --athena-muted: #5a4a68;
     --athena-border: #6a4a7a;
     --athena-line: #d8c8dc;
+    --athena-field-border: #8a7090;
     --athena-surface: #f3eadf;
     --athena-surface-alt: #fffaf3;
     --athena-hover: #efe0f0;
@@ -465,6 +469,7 @@ html[data-theme="bridge"] .athena-button:active:not(:disabled) { scale: 0.95; }
     --athena-muted: #5b6472;
     --athena-border: #cfd4dc;
     --athena-line: #e4e7ec;
+    --athena-field-border: #7d8595;
     --athena-surface: #f3f4f7;
     --athena-surface-alt: #f8f9fb;
     --athena-hover: #eef0fd;
@@ -481,7 +486,6 @@ html[data-theme="bridge"] .athena-button:active:not(:disabled) { scale: 0.95; }
     --series-1: #4f46e5; --series-2: #d9731a; --series-3: #d0393b; --series-4: #0f8a7e;
     --series-5: #3f8a3a; --series-6: #a98a00; --series-7: #9b4fb0; --series-8: #5f6878;
     --studio-canvas: #f5f6f8;
-    --studio-field-edge: #7d8595;
     --studio-header: rgb(255 255 255 / 82%);
     --studio-card-shadow: 0 1px 2px rgb(16 24 40 / 5%), 0 1px 3px rgb(16 24 40 / 4%);
 }
@@ -493,6 +497,7 @@ html[data-theme="bridge"] .athena-button:active:not(:disabled) { scale: 0.95; }
     --athena-muted: #9aa3b2;
     --athena-border: #3a4152;
     --athena-line: #2a3040;
+    --athena-field-border: #6a7387;
     --athena-surface: #1c2130;
     --athena-surface-alt: #12151d;
     --athena-hover: #232a40;
@@ -509,7 +514,6 @@ html[data-theme="bridge"] .athena-button:active:not(:disabled) { scale: 0.95; }
     --series-1: #a5b4fc; --series-2: #f0a04b; --series-3: #ef7b7d; --series-4: #5fd0c4;
     --series-5: #7bc576; --series-6: #f1d36a; --series-7: #d39bf0; --series-8: #a9b1c0;
     --studio-canvas: #0d1017;
-    --studio-field-edge: #5d6678;
     --studio-header: rgb(13 16 23 / 82%);
     --studio-card-shadow: 0 1px 2px rgb(0 0 0 / 35%);
 }
@@ -596,10 +600,9 @@ html[data-theme="studio"] :is(a.card, a.stat) { transition: box-shadow var(--ath
     html[data-theme="studio"] :is(a.card, a.stat):hover { box-shadow: var(--athena-shadow); translate: 0 -2px; }
 }
 
-/* buttons and fields: a little taller, the edge of a field 3:1 against what is next to it (WCAG 1.4.11) */
+/* buttons and fields: a little taller (the edge of a field is the token --athena-field-border, 3:1) */
 html[data-theme="studio"] .athena-button { padding: 8px 16px; font-weight: 600; }
 html[data-theme="studio"] :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]), select, textarea) {
-    border-color: var(--studio-field-edge);
     border-radius: var(--athena-radius-control);
     background-color: var(--athena-bg);
 }
