@@ -10,11 +10,11 @@ import { generateBasicMenu, defaultMenuItems } from "../MenuGenerator/basicMenuG
 import { generateMenu } from "../MenuGenerator/menuGenerator.js";
 
 export function generateHeaderContent() {
-    generateContaninerForElements({ parent: "header", id: "header_logo_container", text: "" });
+    generateContainerForElements({ parent: "header", id: "header_logo_container", text: "" });
     generateHeaderLogo();
-    generateContaninerForElements({ parent: "header", id: "header_title_container", text: "" });
+    generateContainerForElements({ parent: "header", id: "header_title_container", text: "" });
     generateHeaderTitle();
-    generateContaninerForElements({ parent: "header", id: "header_menu_container", text: "" });
+    generateContainerForElements({ parent: "header", id: "header_menu_container", text: "" });
     generateHeaderMenu();
 }
 
@@ -58,11 +58,17 @@ export function generateHeaderLogo() {
     });
 }
 
-export function generateContaninerForElements(params) {
+/** An empty div with an id in a parent (the header containers of the classic layout). */
+export function generateContainerForElements(params) {
     HTMLElementGenerator({
         parent: params.parent,
         id: params.id,
         elementType: "div",
         text: params.text
     });
+}
+
+/** @deprecated misspelled: use generateContainerForElements */
+export function generateContaninerForElements(params) {
+    generateContainerForElements(params);
 }

@@ -18,4 +18,7 @@ export function generateHeaderMenu(options: any): {
 export function clearHeaderMenu(): void;
 export function generateHeaderTitle(): void;
 export function generateHeaderLogo(): void;
+/** An empty div with an id in a parent (the header containers of the classic layout). */
+export function generateContainerForElements(params: any): void;
+/** @deprecated misspelled: use generateContainerForElements */
 export function generateContaninerForElements(params: any): void;

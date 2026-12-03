@@ -58,3 +58,15 @@ test("a parent that was given but is not found: warned once, the component still
         document.querySelectorAll("body > .athena-table-wrapper, body > svg.athena-chart").forEach(node => node.remove());
     }
 });
+
+test("the old misspelled generateContaninerForElements still works next to generateContainerForElements (ATH-76)", () => {
+    const host = A.el("div", { attrs: { id: "legacy-host-x" } });
+    document.body.append(host);
+    try {
+        A.generateContainerForElements({ parent: "legacy-host-x", id: "box-new-x", text: "" });
+        A.generateContaninerForElements({ parent: "legacy-host-x", id: "box-old-x", text: "" });
+        equal([...host.children].map(node => `${node.localName}#${node.id}`).join(","), "div#box-new-x,div#box-old-x");
+    } finally {
+        host.remove();
+    }
+});

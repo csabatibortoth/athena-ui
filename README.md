@@ -977,6 +977,25 @@ component. `update()` redraws it where that makes sense (`table.update({ rows })
 `progress.update({ value })`) and otherwise just returns the handle. `generateChart` still returns the SVG element, which also carries
 `element`, `update(options)` and `destroy()`.
 
+### Names: generate, create, show
+
+A new component follows the same rule, so a name says what you get back:
+
+- `generate…` builds DOM and puts it into `parent` (`generateTable`, `generateChart`, `generateMenu`); it returns the element or a handle `{ element, update(), destroy() }`.
+- `create…` returns a controller with methods for something that lives on (`createRouter`, `createBoard`, `createThemeManager`, `createCodeEditor`); its element, if it has one, is `.element`.
+- `show…` opens something for a moment and returns a promise of the answer (`showDialog`, `showConfirm`, `showFormDialog`, `showToast`).
+
+### Older parts, kept so pages built for them keep working
+
+| Old | Use instead |
+|---|---|
+| `openModal(id)` / `closeModal(id)` (a `.modal` already in the page, shown with an inline `display`) | `showDialog`, `showConfirm`, `showFormDialog` (native `<dialog>`, top layer, focus and Esc) |
+| `generateContaninerForElements` (misspelled) | `generateContainerForElements` |
+| `generateBasicMenu`, `generateMenuWireFrame`, `addMenuItemToWireFrame` (the classic header / footer menu of `init()`) | `generateMenu`, or `generateHeaderMenu({ items })` |
+| `parent` as the id of the classic layout (`"wrapper"`, `"header"`) | any element, id or selector of your page; `createApp({ root })` |
+
+They are marked `@deprecated` in the types where a replacement exists, and stay in 2.x. They will only be removed in a major version.
+
 ### Testing your application
 
 ```js
