@@ -13,7 +13,8 @@ import { matchRoute, normalizePath, parseQuery } from "./matchRoute.js";
  * @param {object} options
  * @param {Object<string, Function|{handler: Function, title?: string}>} options.routes path pattern -> page
  *        function. Patterns support `:param` segments and a trailing `*`. A page function is called with
- *        `{ path, params, query }` after the outlet was emptied, and may return a promise.
+ *        `{ path, params, query, outlet, signal }` after the outlet was emptied, and may return a promise. `outlet` is the element to draw
+ *        into; `signal` is aborted when a newer navigation takes over (pass it to fetch).
  * @param {string} [options.outlet="wrapper"] id of the element the pages are rendered into
  * @param {"hash"|"history"} [options.mode="hash"] "history" needs the server to answer every path with the page
  * @param {(context) => void} [options.notFound] called when no route matches
@@ -29,6 +30,11 @@ import { matchRoute, normalizePath, parseQuery } from "./matchRoute.js";
  * @param {boolean} [options.transition=false] a page change is a view transition (document.startViewTransition): the old page cross-fades into the new one,
  *        and elements with a `view-transition-name` move from one page to the next. Without the API, or under reduced motion, nothing changes. The old page
  *        stays on the screen until the page function of the new one is done, so pages that need long to build should draw something quickly.
+ * @param {boolean} [options.keepPage=false] the old page stays until the new one is ready: the page function draws into `context.outlet`, an
+ *        element not yet in the document, which replaces the old page when the function is done (`onRender` runs then). After `loadingDelay` ms
+ *        the outlet gets aria-busy and the class athena-router-loading. A redirect, or `navigate(path, { keepPage: false })` (sign out), empties
+ *        it at once. An error shows what the page drew and is thrown on.
+ * @param {number} [options.loadingDelay=300]
  * @param {object} [options.auth] sign-in rules for routes, see the route options below
  * @param {() => boolean} [options.auth.isSignedIn]
  * @param {(role: string) => boolean} [options.auth.hasRole]
@@ -53,6 +59,13 @@ export function createRouter(options = {}) {
     let currentContext = null;
     let renderToken = 0;
     let started = false;
+    let nextKeep, controller, loadingTimer;
+    const host = () => resolveElement(outlet);
+    const idle = () => {
+        clearTimeout(loadingTimer);
+        host()?.classList.remove("athena-router-loading");
+        host()?.removeAttribute("aria-busy");
+    };
 
     const readLocation = () => mode === "hash"
         ? location.hash.replace(/^#/, "") || "/"
@@ -70,6 +83,10 @@ export function createRouter(options = {}) {
 
     async function render(raw, depth = 0) {
         const token = ++renderToken;
+        const keep = nextKeep ?? options.keepPage;
+        nextKeep = undefined;
+        controller?.abort();
+        controller = new AbortController();
         const path = normalizePath(raw);
         const query = parseQuery(String(raw).split("?")[1]?.split("#")[0] ?? "");
         let matched = null;
@@ -80,7 +97,7 @@ export function createRouter(options = {}) {
                 break;
             }
         }
-        const context = { path, params: matched?.params ?? {}, query };
+        const context = { path, params: matched?.params ?? {}, query, signal: controller.signal };
 
         let guard = await beforeEach?.(context);
         if (token !== renderToken) return;
@@ -88,31 +105,58 @@ export function createRouter(options = {}) {
             guard = await checkRoute(matched.route, context);
             if (token !== renderToken) return;
         }
-        if (guard === false) return;
+        if (guard === false) return idle();
+        const outletNode = host();
         if (typeof guard === "string" && depth < 5) {
+            if (keep) {
+                idle();
+                outletNode?.replaceChildren();     // the old page may be private (signed out): it does not wait for the next one
+            }
             navigate(guard, { replace: true });
             return;
         }
 
-        const host = resolveElement(outlet);
-        const show = async () => {
+        const page = context.outlet = keep && outletNode ? document.createElement("div") : outletNode;
+        // the new page takes the place of the old one
+        const swap = () => {
             if (token !== renderToken) return;       // a newer navigation took over while the transition was starting
-            host?.replaceChildren();
+            if (page === outletNode) outletNode?.replaceChildren();
+            else outletNode.replaceChildren(...page.childNodes);
             currentContext = context;
             options.onRender?.(context, matched?.route);
-            if (!matched) {
-                notFound?.(context);
-            } else {
-                if (matched.route.title) document.title = titlePrefix + matched.route.title;
-                await matched.route.handler(context);
-            }
+            if (matched?.route.title) document.title = titlePrefix + matched.route.title;
         };
-        if (options.transition) await viewTransition(show);
-        else await show();
+        const draw = async () => (matched ? matched.route.handler(context) : notFound?.(context));
+        let failure;
+        if (page !== outletNode) {
+            clearTimeout(loadingTimer);
+            loadingTimer = setTimeout(() => {
+                outletNode.classList.add("athena-router-loading");
+                outletNode.setAttribute("aria-busy", "true");
+            }, options.loadingDelay ?? 300);
+            try {
+                await draw();
+            } catch (error) {
+                failure = error;
+            }
+            if (token !== renderToken) return;
+            idle();
+            await (options.transition ? viewTransition(swap) : swap());
+            if (failure) throw failure;
+        } else {
+            idle();                                  // a page that was still loading with keepPage is given up
+            const show = async () => {
+                if (token !== renderToken) return;
+                swap();
+                await draw();
+            };
+            if (options.transition) await viewTransition(show);
+            else await show();
+        }
         if (token !== renderToken) return;
-        if (options.focusContent && host) {
-            if (!host.hasAttribute("tabindex")) host.setAttribute("tabindex", "-1");
-            host.focus({ preventScroll: true });
+        if (options.focusContent && outletNode) {
+            if (!outletNode.hasAttribute("tabindex")) outletNode.setAttribute("tabindex", "-1");
+            outletNode.focus({ preventScroll: true });
         }
         if (options.scrollTop) window.scrollTo(0, 0);
         options.onShown?.(context, matched?.route);
@@ -122,7 +166,9 @@ export function createRouter(options = {}) {
 
     const onChange = () => render(readLocation());
 
-    function navigate(path, { replace = false } = {}) {
+    // keepPage: false for this navigation empties the outlet at once (sign out)
+    function navigate(path, { replace = false, keepPage } = {}) {
+        nextKeep = keepPage;
         if (mode === "hash") {
             const target = `#${path}`;
             if (location.hash === target) {

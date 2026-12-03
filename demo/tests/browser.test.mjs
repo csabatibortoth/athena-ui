@@ -243,6 +243,23 @@ describe("what a person does", { skip }, () => {
         assert.equal(await page.eval(`document.documentElement.scrollWidth - document.documentElement.clientWidth`), 0);
     }));
 
+    test("the router with keepPage (ATH-52): the Navigation page stays, busy, until the slow page is ready; without it the page is blank meanwhile", { timeout: 240000 }, () => withPage("/navigation", async page => {
+        const open = label => page.eval(`[...document.querySelectorAll(".athena-button")].find(button => button.textContent === ${JSON.stringify(label)}).click()`);
+        const state = () => page.eval(`(() => { const w = document.getElementById("wrapper"); return [location.hash, document.querySelector(".page-title")?.textContent ?? "", w.getAttribute("aria-busy")]; })()`);
+        await page.waitFor(`[...document.querySelectorAll(".athena-button")].some(button => button.textContent === "Open it with keepPage")`, { timeout: 90000 });
+        await open("Open it with keepPage");
+        await new Promise(resolve => setTimeout(resolve, 600));
+        assert.deepEqual(await state(), ["#/slow", "Navigation", "true"], "kept and busy");
+        await page.waitFor(`document.querySelector(".page-title")?.textContent === "A slow page"`, { timeout: 20000 });
+        assert.equal((await state())[2], null, "not busy any more");
+        await page.eval(`location.hash = "#/navigation"`);
+        await page.waitFor(`[...document.querySelectorAll(".athena-button")].some(button => button.textContent === "Open the slow page")`, { timeout: 20000 });
+        await open("Open the slow page");
+        await new Promise(resolve => setTimeout(resolve, 300));
+        assert.deepEqual(await state(), ["#/slow", "", null], "blank without keepPage");
+        await page.waitFor(`document.querySelector(".page-title")?.textContent === "A slow page"`, { timeout: 20000 });
+    }));
+
     test("widgets: a statistic fits its widget at the default size", { timeout: 240000 }, () => withPage("/widgets", async page => {
         await page.waitFor(`document.querySelectorAll("#dashboard .widget .stat").length === 2`, { timeout: 90000 });
         const over = await page.eval(`[...document.querySelectorAll("#dashboard .widget .stat")].map(stat => stat.parentElement.scrollHeight - stat.parentElement.clientHeight)`);

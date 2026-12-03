@@ -114,3 +114,29 @@ const router = createRouter({
 
 `mode: "history"` uses real paths instead of the hash, the server then has to answer every path with the page.
 Pass `router.navigate` from your `nav` callback to route the menu clicks.
+
+**Keep the old page until the next one is ready** (`keepPage: true`). By default the router empties the outlet before the page function
+runs, so a page that fetches its data first leaves a blank area meanwhile. With `keepPage` the old page stays:
+
+```javascript
+const router = createRouter({
+    keepPage: true,                 // also for one navigation: router.navigate(path, { keepPage: true })
+    loadingDelay: 300,              // after this many ms the outlet gets aria-busy and the class athena-router-loading (dimmed)
+    routes: {
+        "/users": async ({ outlet, signal }) => {
+            const users = await api("/users", { signal });   // signal: aborted when a newer navigation takes over
+            outlet.append(renderUsers(users));                // draw into context.outlet, not into the outlet by its id
+        }
+    }
+});
+```
+
+- The page function draws into `context.outlet`, an element that is not in the document yet; when the function is done its content
+  replaces the old page (in a view transition with `transition: true`). Something that measures itself while it is built (a chart,
+  a virtual list) should be drawn or measured in `onShown`.
+- `onRender` runs when the new page takes the old one's place, so the old page is cleaned up only when it leaves the screen.
+- A newer navigation wins: the page that was loading is given up and its `signal` aborts.
+- An error: what the page drew is shown, and the error is thrown on as without the option.
+- Signing out: a redirect (a guard or the sign-in rules) empties the outlet at once, and `router.navigate("/login", { keepPage: false })`
+  does the same, so nothing private stays on the screen.
+- Without `keepPage` nothing changes; `context.outlet` is then the outlet itself and `context.signal` is there too.

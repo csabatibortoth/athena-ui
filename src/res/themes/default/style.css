@@ -2124,6 +2124,16 @@ dialog.dialog::backdrop {
     border-radius: var(--athena-radius) var(--athena-radius) 0 0;
 }
 
+/* The router with keepPage: the old page while the next one is loading (after loadingDelay) */
+.athena-router-loading {
+    cursor: progress;
+}
+
+.athena-router-loading > * {
+    opacity: 0.55;
+    transition: opacity var(--athena-duration-fast) var(--athena-ease-standard);
+}
+
 /* Equal tabs (option equalTabs): every tab the same width, never below --athena-menu-tab-min (then the bar scrolls as above);
    a long label wraps onto two lines at most (its whole text is still what a screen reader hears). Short labels read best. */
 .athena-menu-equal-tabs:is(.athena-menu-bottom-tabs, .is-tabs) .menu-item {

@@ -1,5 +1,5 @@
 // Browser tests: navigation. Loaded by ../suite.js, run by `npm run test:browser`.
-import { test, assert, equal, tick, key, $1, $$, A, navCalls } from "../harness.js";
+import { test, assert, equal, tick, key, $1, $$, A, navCalls, results } from "../harness.js";
 
 /* ------------------NAVIGATION------------------- */
 
@@ -126,4 +126,114 @@ test("menu equalTabs (ATH-51): equal bottom tabs at 320, 375 and 768 px, long la
     assert(!plain.classList.contains("athena-menu-equal-tabs"), "no class without the option");
     const plainWidths = [...plain.querySelectorAll(".menu-item")].map(li => li.getBoundingClientRect().width);
     assert(Math.max(...plainWidths) - Math.min(...plainWidths) > 1, "the default tabs follow their labels");
+});
+
+test("router keepPage (ATH-52): the old page stays while the next one loads, a newer navigation wins, an error shows, signing out empties at once", async () => {
+    const box = document.createElement("div");
+    box.id = "keep-outlet";
+    document.getElementById("wrapper").append(box);
+    const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+    const until = async (check, what) => { for (let i = 0; i < 80; i++) { if (check()) return; await tick(10); } throw new Error(`timed out: ${what}`); };
+    const releases = {};
+    const log = [];
+    let signedIn = true;
+    const slow = name => async ({ outlet, signal }) => {
+        log.push(`start:${name}:${outlet === box ? "live" : outlet.isConnected ? "connected" : "detached"}`);
+        signal.addEventListener("abort", () => log.push(`abort:${name}`));
+        outlet.append(Object.assign(document.createElement("p"), { textContent: name }));
+        await new Promise(resolve => { releases[name] = resolve; });
+        if (name === "broken") throw new Error("broken page");
+    };
+    const router = A.createRouter({
+        outlet: "keep-outlet", keepPage: true, loadingDelay: 40,
+        auth: { isSignedIn: () => signedIn, loginPath: "/k-login" },
+        onRender: ctx => log.push(`render:${ctx.path}`),
+        routes: { "/k-one": ({ outlet }) => { outlet.textContent = "one"; }, "/k-slow": slow("slow"), "/k-a": slow("a"), "/k-b": slow("b"), "/k-broken": slow("broken"),
+            "/k-private": { handler: ({ outlet }) => { outlet.textContent = "private"; }, auth: true }, "/k-login": slow("login") }
+    });
+    const rejections = [];
+    const onRejection = event => { if (event.reason?.message === "broken page") rejections.push(event.reason.message); };
+    window.addEventListener("unhandledrejection", onRejection);
+    try {
+        router.start();
+        router.navigate("/k-one");
+        await until(() => box.textContent === "one", "page one");
+        // a slow page: the old one stays, is marked busy after loadingDelay, and is replaced when the new one is done
+        router.navigate("/k-slow");
+        await until(() => releases.slow, "slow started");
+        equal(box.textContent, "one", "the old page stays");
+        await wait(80);
+        assert(box.classList.contains("athena-router-loading") && box.getAttribute("aria-busy") === "true", "busy after the delay");
+        assert(log.includes("start:slow:detached"), "drawn off the document");
+        assert(!log.includes("render:/k-slow"), "onRender waits for the swap");
+        releases.slow();
+        await until(() => box.textContent === "slow", "slow shown");
+        assert(!box.classList.contains("athena-router-loading") && !box.hasAttribute("aria-busy"), "not busy any more");
+        equal(router.current().path, "/k-slow");
+        // two quick navigations: the first is given up (its signal aborts) and never shown, the second is
+        router.navigate("/k-a");
+        await until(() => releases.a, "a started");
+        router.navigate("/k-b");
+        await until(() => releases.b, "b started");
+        assert(log.includes("abort:a"), "the first one is aborted");
+        releases.a();
+        await wait(30);
+        equal(box.textContent, "slow", "the given-up page never shows");
+        releases.b();
+        await until(() => box.textContent === "b", "b shown");
+        // an error: what the page drew is shown, the outlet is not busy, the error is thrown on
+        router.navigate("/k-broken");
+        await until(() => releases.broken, "broken started");
+        releases.broken();
+        await until(() => box.textContent === "broken", "broken shown");
+        await until(() => rejections.includes("broken page"), "the error is thrown on");
+        assert(!box.classList.contains("athena-router-loading"), "not busy after an error");
+        // signed out on a private page: the redirect empties the outlet at once, before the login page is ready
+        router.navigate("/k-private");
+        await until(() => box.textContent === "private", "private shown");
+        signedIn = false;
+        router.navigate("/k-private");
+        await until(() => releases.login, "login started");
+        equal(box.textContent, "", "nothing private stays on the screen");
+        releases.login();
+        await until(() => box.textContent === "login", "login shown");
+        // navigate(path, { keepPage: false }): this one empties at once and draws straight into the outlet
+        signedIn = true;
+        delete releases.slow;
+        router.navigate("/k-slow", { keepPage: false });
+        await until(() => releases.slow, "slow again");
+        assert(log.includes("start:slow:live"), "drawn into the outlet itself");
+        equal(box.textContent, "slow");
+        releases.slow();
+    } finally {
+        router.stop();
+        window.removeEventListener("unhandledrejection", onRejection);
+        // the harness also wrote the expected error down as a failure: take back exactly that one line
+        const line = results.indexOf("FAIL unhandled rejection: Error: broken page");
+        if (line >= 0) results.splice(line, 1);
+        location.hash = "";
+    }
+});
+
+test("router without keepPage (ATH-52): unchanged, the outlet is emptied first and is the context outlet; the signal of a given-up page aborts", async () => {
+    const box = document.createElement("div");
+    box.id = "plain-outlet";
+    box.textContent = "old";
+    document.getElementById("wrapper").append(box);
+    const seen = [];
+    let first;
+    const router = A.createRouter({ outlet: "plain-outlet", routes: {
+        "/p-one": async ({ outlet, signal }) => { seen.push(`one:${outlet === box}:${box.textContent}`); first = signal; await new Promise(() => {}); },
+        "/p-two": ({ outlet }) => { outlet.textContent = "two"; }
+    } });
+    router.start();
+    router.navigate("/p-one");
+    for (let i = 0; i < 40 && !first; i++) await tick(10);
+    equal(seen.join(), "one:true:", "emptied first, the outlet itself");
+    router.navigate("/p-two");
+    for (let i = 0; i < 40 && box.textContent !== "two"; i++) await tick(10);
+    equal(box.textContent, "two");
+    assert(first.aborted, "the given-up page's signal is aborted");
+    router.stop();
+    location.hash = "";
 });

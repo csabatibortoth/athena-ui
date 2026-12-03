@@ -95,7 +95,9 @@ const page = name => async context => {
     cleanup?.();
     cleanup = null;
     const module = await import(`/pages/${name}.js`);
-    cleanup = (await module.default(context, shared)) ?? null;
+    // a page draws into app.wrapper; on a navigation with keepPage that is context.outlet, which takes the old page's place when it is done
+    const into = context.outlet && context.outlet !== app.wrapper ? { ...shared, app: { ...app, wrapper: context.outlet } } : shared;
+    cleanup = (await module.default(context, into)) ?? null;
 };
 
 const router = createRouter({
@@ -120,7 +122,8 @@ const router = createRouter({
         "/about": { handler: page("about"), title: "About" },
         "/account": { handler: page("account"), title: "Account" },
         "/admin": { handler: page("admin"), title: "Administration", auth: true, roles: ["admin"] },
-        "/forbidden": { handler: page("forbidden"), title: "Not allowed" }
+        "/forbidden": { handler: page("forbidden"), title: "Not allowed" },
+        "/slow": { handler: page("slow"), title: "A slow page" }
     },
     notFound: page("notfound")
 });

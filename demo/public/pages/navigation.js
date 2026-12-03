@@ -6,7 +6,7 @@ import { showToast } from "/athena/feedback.js";
 import { el } from "/athena/dom.js";
 import { block, code } from "/util.js";
 
-export default async function navigation(context, { app }) {
+export default async function navigation(context, { app, router }) {
     const root = app.wrapper;
     generatePageHeader({
         parent: root, title: "Navigation",
@@ -55,6 +55,17 @@ export default async function navigation(context, { app }) {
         const menu = generateMenu({ parent: phone, layout: "bottom-tabs", equalTabs, label: equalTabs ? "Equal tabs" : "Tabs by label", active: "p0", items: tabItems, onNavigate: item => menu.select(item.id) });
     }
     code(phones, `generateMenu({ layout: "responsive", equalTabs: true, items });   // the narrowest tab: --athena-menu-tab-min (48px)`);
+
+    // ------------------------------------------------------------ the router: keep the page until the next one is ready (ATH-52)
+    const keeping = block(root, "Keep the page while the next one loads", "The slow page waits a second for its data. By default the router empties the page first, so the area is blank meanwhile. With keepPage this page stays (dimmed after 300 ms, aria-busy) until the slow one is ready.");
+    const keepRow = el("div", { class: "demo-row" });
+    keeping.append(keepRow);
+    generateButton({ parent: keepRow, text: "Open the slow page", variant: "secondary", onclick: () => router.navigate("/slow") });
+    generateButton({ parent: keepRow, text: "Open it with keepPage", onclick: () => router.navigate("/slow", { keepPage: true }) });
+    code(keeping, `createRouter({ keepPage: true, routes })            // or one navigation: router.navigate("/slow", { keepPage: true })
+// a page draws into context.outlet, and can give up its fetch with context.signal
+"/slow": async ({ outlet, signal }) => { const data = await api("/slow", { signal }); outlet.append(view(data)); }
+// signing out: router.navigate("/login", { keepPage: false }) empties the page at once`);
 
     // ------------------------------------------------------------ tabs, accordion
     const two = el("div", { class: "demo-two" });
