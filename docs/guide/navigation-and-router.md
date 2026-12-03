@@ -74,6 +74,11 @@ transparent as before.
 **A vertical rail:** `layout: "vertical"`, or `layout: "responsive"` with `orientation: "vertical"` (a rail on wide screens, bottom tabs on narrow ones; `menu.update({ orientation })` switches it). Up / Down
 move along the rail, Right opens a group beside it, Left or Esc closes it. When there are more bottom tabs than fit, the bar scrolls sideways (the page does not) and keeps the current one in view. `layout: "responsive"` switches to tabs at the bottom up to `breakpoint` px (default 700), and gives the menu the class `is-tabs` while they show.
 
+**Equal bottom tabs:** by default a bottom tab is as wide as its label. With `equalTabs: true` every tab gets the same width, but never less
+than `--athena-menu-tab-min` (48px): with more tabs than that, the bar scrolls as above. A long label wraps onto two lines at most (a word
+that does not fit is hyphenated where the browser can, with `lang` on `<html>`, else broken); its whole text is what a screen reader hears.
+Short labels read best. The Navigation page of the demo shows both side by side.
+
 ## Router
 
 ```js

@@ -44,6 +44,18 @@ export default async function navigation(context, { app }) {
     const bannerMenu = generateMenu({ parent: banner, label: "Coloured menu", active: "home", items: [{ id: "home", label: "Home" }, { id: "docs", label: "Documents" }, { id: "team", label: "Team", badge: 2, badgeLabel: "2 new" }], onNavigate: item => bannerMenu.select(item.id) });
     code(coloured, `.banner { --athena-menu-bg: #1f3a5f; --athena-menu-fg: #fff; --athena-menu-hover: #2d5080; --athena-menu-active: #ffd166; }\ngenerateMenu({ layout: "responsive", breakpoint: 1000, items });`);
 
+    // ------------------------------------------------------------ bottom tabs: by label, or equal (ATH-51)
+    const phones = block(root, "Bottom tabs on a phone", "Two phones of 320 px with the same six tabs. Left: the default, each tab as wide as its label (the bar scrolls when they do not fit). Right: equalTabs, every tab the same width and a long label on two lines.");
+    const phoneRow = el("div", { class: "demo-phones" });
+    phones.append(phoneRow);
+    const tabItems = ["Home", "Tasks", "Messages", "Settings and preferences", "Help", "Me"].map((label, i) => ({ id: `p${i}`, label, icon: "•ⓘ☰⚙?☺"[i] }));
+    for (const equalTabs of [false, true]) {
+        const phone = el("div", { class: "demo-phone", attrs: { role: "group", "aria-label": equalTabs ? "equalTabs: true" : "The default" } }, el("span", { class: "demo-phone-caption", text: equalTabs ? "equalTabs: true" : "The default" }));
+        phoneRow.append(phone);
+        const menu = generateMenu({ parent: phone, layout: "bottom-tabs", equalTabs, label: equalTabs ? "Equal tabs" : "Tabs by label", active: "p0", items: tabItems, onNavigate: item => menu.select(item.id) });
+    }
+    code(phones, `generateMenu({ layout: "responsive", equalTabs: true, items });   // the narrowest tab: --athena-menu-tab-min (48px)`);
+
     // ------------------------------------------------------------ tabs, accordion
     const two = el("div", { class: "demo-two" });
     root.append(two);

@@ -2124,6 +2124,27 @@ dialog.dialog::backdrop {
     border-radius: var(--athena-radius) var(--athena-radius) 0 0;
 }
 
+/* Equal tabs (option equalTabs): every tab the same width, never below --athena-menu-tab-min (then the bar scrolls as above);
+   a long label wraps onto two lines at most (its whole text is still what a screen reader hears). Short labels read best. */
+.athena-menu-equal-tabs:is(.athena-menu-bottom-tabs, .is-tabs) .menu-item {
+    flex: 1 1 0;
+    min-width: var(--athena-menu-tab-min, 48px);
+}
+
+.athena-menu-equal-tabs:is(.athena-menu-bottom-tabs, .is-tabs) .menu-label {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+    max-width: 100%;
+    overflow-wrap: anywhere;   /* a word that does not fit is hyphenated where the browser can (lang on <html>), else broken */
+    -webkit-hyphens: auto;
+    hyphens: auto;
+    line-height: 1.2;
+    text-align: center;
+}
+
 /* A vertical rail (layout "vertical", or orientation "vertical" above the breakpoint): items below each other, sheets beside them */
 .athena-menu.athena-menu-vertical .athena-menu-list {
     flex-direction: column;

@@ -89,3 +89,41 @@ test("router: params, query, redirect guard, not found", async () => {
     location.hash = "";
     equal(seen.join(","), "home,u51,404/nope,login");
 });
+
+test("menu equalTabs (ATH-51): equal bottom tabs at 320, 375 and 768 px, long labels wrap on two lines, too many tabs scroll; the default is unchanged", async () => {
+    const labels = ["Home", "Tasks", "Navigation", "Settings and preferences", "Me", "Log"];
+    const frame = width => {
+        const box = document.createElement("div");
+        box.style.setProperty("transform", "translateZ(0)");      // the box of the fixed bar: a phone of this width
+        box.style.setProperty("width", `${width}px`);
+        box.style.setProperty("height", "200px");
+        document.getElementById("wrapper").append(box);
+        return box;
+    };
+    const items = (names, extra) => A.generateMenu({ parent: frame(extra.width), layout: "bottom-tabs", items: names.map((label, i) => ({ id: `t${i}`, label, icon: "•" })), ...extra }).element;
+    for (const width of [320, 375, 768]) {
+        for (const names of [labels.slice(0, 3), labels]) {
+            const nav = items(names, { width, equalTabs: true });
+            assert(nav.classList.contains("athena-menu-equal-tabs"), "class");
+            const widths = [...nav.querySelectorAll(".menu-item")].map(li => li.getBoundingClientRect().width);
+            assert(Math.max(...widths) - Math.min(...widths) < 1, `${width}px, ${names.length} tabs: equal widths ${widths.map(Math.round)}`);
+            const list = nav.querySelector(".athena-menu-list");
+            equal(list.scrollWidth - list.clientWidth, 0, `${width}px, ${names.length} tabs fit`);
+            for (const label of nav.querySelectorAll(".menu-label")) {
+                const lines = Math.round(label.getBoundingClientRect().height / parseFloat(getComputedStyle(label).lineHeight));
+                assert(lines <= 2, `${label.textContent} takes ${lines} lines at ${width}px`);
+                assert(label.getBoundingClientRect().right <= label.closest(".menu-item").getBoundingClientRect().right + 0.5, `${label.textContent} stays in its tab`);
+            }
+        }
+    }
+    // more tabs than fit at 48 px each: the bar scrolls inside itself, the tabs keep 48 px
+    const many = items([...labels, ...labels, "Last"], { width: 320, equalTabs: true });
+    const list = many.querySelector(".athena-menu-list");
+    assert(list.scrollWidth > list.clientWidth, "13 tabs at 320 px scroll");
+    assert(Math.min(...[...many.querySelectorAll(".menu-item")].map(li => li.getBoundingClientRect().width)) >= 47.5, "at least 48 px");
+    // without the option: sized by the label, as before
+    const plain = items(labels.slice(0, 3), { width: 375 });
+    assert(!plain.classList.contains("athena-menu-equal-tabs"), "no class without the option");
+    const plainWidths = [...plain.querySelectorAll(".menu-item")].map(li => li.getBoundingClientRect().width);
+    assert(Math.max(...plainWidths) - Math.min(...plainWidths) > 1, "the default tabs follow their labels");
+});

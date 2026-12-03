@@ -52,6 +52,7 @@ export function badgeText(value) {
  * @param {number} [options.breakpoint=700] layout "responsive": the screen width in px up to which the menu is a bar of tabs at the bottom
  * @param {"horizontal"|"vertical"} [options.orientation="horizontal"] layout "responsive": "vertical" makes it a rail on wide screens (still bottom tabs
  *        on narrow ones). menu.update({ orientation }) changes it later
+ * @param {boolean} [options.equalTabs] bottom tabs share the width equally (at least --athena-menu-tab-min, 48px; then the bar scrolls); long labels wrap
  * @param {string} [options.label] accessible name of the navigation
  *
  * Colours: on a coloured header set --athena-menu-bg, --athena-menu-fg, --athena-menu-hover and --athena-menu-active (the line under the active item)
@@ -72,7 +73,7 @@ export function generateMenu(options = {}) {
     const list = el("ul", { class: "athena-menu-list" });
     const element = el("nav", {
         id: options.id,
-        class: cx("athena-menu", `athena-menu-${layout}`, options.class),
+        class: cx("athena-menu", `athena-menu-${layout}`, options.equalTabs && "athena-menu-equal-tabs", options.class),
         attrs: { "aria-label": options.label ?? translate("menu") }
     }, list);
     const doc = element.ownerDocument;
