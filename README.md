@@ -999,6 +999,8 @@ The unit tests cover validation, translations, router matching, CSV, pagination,
 The browser tests start a small static server, open `tests/browser/index.html` in headless Chrome, Chromium or Edge and run every
 component: forms, dialogs, navigation, submenus, inputs, rich text (sanitizing, toolbar, paste), tables (resizing, virtual scrolling), router,
 session, themes, charts, widgets, board, code editor, JSON tree and motion. Set `CHROME_PATH` if the browser is not found. `DEBUG=1` prints the browser log when the page does not report results.
+The tests are in `tests/browser/parts/` (one file per area; `harness.js` holds the shared helpers, `suite.js` loads the parts in order and runs them). A part that
+does not load is reported as one `FAIL parts/<file> did not load` line and the other parts still run.
 
 - **The page runs under a strict Content-Security-Policy** (`default-src 'none'; script-src 'self'; style-src 'self'`, set by `run.mjs`), and a `securitypolicyviolation` fails the test
   that caused it. That is the guarantee that Athena UI needs no `'unsafe-inline'`. (Four tests that hand the sanitizer hostile markup are let through for the reports Chrome

@@ -1,0 +1,49 @@
+// Browser tests: session, forms, i18n, theme. Loaded by ../suite.js, run by `npm run test:browser`.
+import { test, assert, equal, $1, $$, A, submitted } from "../harness.js";
+
+/* ------------------SESSION, FORMS, I18N, THEME------------------- */
+
+test("session: set, get, clear, listeners", () => {
+    A.logout();
+    let events = 0;
+    const off = A.onSessionChange(() => events++);
+    A.setSession({ user: { name: "x" }, token: "t", remember: true });
+    assert(A.isLoggedIn() && A.getSession().user.name === "x");
+    A.logout();
+    off();
+    assert(!A.isLoggedIn() && events === 2);
+});
+
+test("login form: remember me, registration translated", () => {
+    A.generateLoginForm();
+    assert($1("#loginForm-remember-control"), "no remember checkbox");
+    $1("#loginForm-username-control").value = "u";
+    $1("#loginForm-remember-control").click();
+    $1("#loginForm-submit-login").click();
+    assert(submitted.at(-1)?.remember === true && submitted.at(-1)?.username === "u", "login data");
+    A.clearWrapper();
+    A.setLocale("hu");
+    A.generateRegistrationForm();
+    equal($1("#registrationForm-username-label").textContent, "Felhasználónév: ");
+    A.setLocale("en");
+});
+
+test("components render safely", () => {
+    A.generateTooltip(A.generateButton({ parent: "wrapper", text: "tt" }).element, "tip");
+    assert($1(".has-tooltip > [role=tooltip]"), "tooltip");
+    equal(A.generateAvatar({ parent: "wrapper", name: "Ada Lovelace" }).textContent, "AL");
+    equal($1(".stat-good", A.generateStat({ parent: "wrapper", label: "E", value: 1, delta: -5, invertDelta: true }).element)?.textContent, "▼ 5%");
+    const link = A.generateLink({ parent: "wrapper", text: "x", href: "https://e.com", external: true });
+    assert(link.rel === "noopener noreferrer" && link.target === "_blank", "external link");
+    const card = A.generateCard({ parent: "wrapper", title: "<b>x</b>", content: "<i>y</i>" });
+    assert(!$1("i, b", card.element) && card.element.textContent.includes("<i>y</i>"), "content must be text");
+});
+
+test("theme switch replaces the stylesheet", async () => {
+    await A.setTheme({ id: 1 });
+    equal($$("link[data-athena-theme]").length, 1);
+    assert($1("link[data-athena-theme]").href.includes("dark"));
+    equal(getComputedStyle(document.documentElement).getPropertyValue("--athena-bg").trim(), "#16181d");
+    await A.setTheme({ id: 0 });
+    equal(getComputedStyle(document.documentElement).getPropertyValue("--athena-bg").trim(), "#fff");
+});

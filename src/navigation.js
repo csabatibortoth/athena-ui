@@ -1,5 +1,5 @@
 //navigation entry of Athena UI: tabs, breadcrumbs, pagination, accordion, dropdown, sidebar
-//Import only what you use: `import { generateTable } from "athena-ui-js/navigation"`.
+//Import only what you use: `import { generateTabs } from "athena-ui-js/navigation"`.
 //LICENCE: MIT
 //Repository: https://github.com/csabatibortoth/athena-ui
 

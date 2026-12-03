@@ -1,5 +1,5 @@
 //theme entry of Athena UI: createThemeManager, generateThemePicker
-//Import only what you use: `import { generateTable } from "athena-ui-js/theme"`.
+//Import only what you use: `import { createThemeManager } from "athena-ui-js/theme"`.
 //LICENCE: MIT
 //Repository: https://github.com/csabatibortoth/athena-ui
 
