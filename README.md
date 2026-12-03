@@ -669,6 +669,13 @@ The colours come in a light and a dark set. Without the attribute `data-mode` on
 `--athena-heading-transform` (page, card, widget and dialog titles). Text on a status colour is `--athena-info-fg`, `-success-fg`, `-warning-fg`, `-danger-fg`: set them in a theme of your own that changes the
 status colours.
 
+**Layers**: the page-level `z-index` values are tokens, lowest first: `--athena-z-sheet` 20, `--athena-z-bar` 30, `--athena-z-dropdown` 100, `--athena-z-submenu` 200,
+`--athena-z-overlay` 1000, `--athena-z-tooltip` 1500, `--athena-z-toast` 2000. Put your own sticky bars and overlays between them, or move one of Athena's.
+Dialogs and popovers are in the browser's top layer and need none.
+
+**Dark tokens have one source**: the block `:root[data-mode="dark"]` of `tokens.css`. `npm run tokens` copies it into the `prefers-color-scheme` block and into
+`dark/style.css` (the classic dark theme, `setTheme({ id: 1 })`); a test fails when a copy is out of date.
+
 #### Generic class names Athena styles
 
 Some components use plain class names that an application may also use: `.chip` / `.chip-remove`, `.facts` / `.fact`, `.widget` / `.widget-body` / `.widget-header` / `.widget-title`,
@@ -990,6 +997,8 @@ layout) and returns focus to the body when a focused element is removed by `remo
 npm test              # unit tests of the pure modules, run in Node
 npm run test:browser  # the components in headless Chrome
 npm run test:demo     # the demo: server, API and every page in a real browser
+npm run docs          # writes docs/styling.md from the CSS (after a CSS change)
+npm run tokens        # copies the dark tokens of tokens.css to their two copies (after a dark token change)
 npm run size          # the gzip size of every entry point against scripts/size-budget.json
 npm run check:package # the npm package holds everything the entry points import
 npm run smoke:package # the packed package installs in an empty folder and every entry point imports

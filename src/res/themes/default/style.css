@@ -84,7 +84,7 @@ textarea {
 .modal {
     display: none;
     position: fixed;
-    z-index: 1000;
+    z-index: var(--athena-z-overlay);
     inset: 0;
     padding-top: 100px;
     overflow: auto;
@@ -380,7 +380,7 @@ textarea {
     position: fixed;
     top: var(--athena-toast-y, 16px);
     right: var(--athena-toast-x, 16px);
-    z-index: 2000;
+    z-index: var(--athena-z-toast);
     display: flex;
     flex-direction: column;
     gap: var(--athena-space-2);
@@ -656,7 +656,7 @@ dialog.dialog::backdrop {
 
 .dropdown-menu {
     position: absolute;
-    z-index: 100;
+    z-index: var(--athena-z-dropdown);
     left: 0;
     min-width: 180px;
     margin-top: 4px;
@@ -928,7 +928,7 @@ dialog.dialog::backdrop {
     bottom: calc(100% + 6px);
     left: 50%;
     transform: translateX(-50%);
-    z-index: 1500;
+    z-index: var(--athena-z-tooltip);
     padding: 4px 8px;
     border-radius: 4px;
     background-color: var(--athena-tooltip-bg);
@@ -1019,7 +1019,7 @@ dialog.dialog::backdrop {
     top: 100%;
     left: 0;
     right: 0;
-    z-index: 100;
+    z-index: var(--athena-z-dropdown);
     max-height: 220px;
     overflow-y: auto;
     margin: 2px 0 0;
@@ -1361,7 +1361,7 @@ dialog.dialog::backdrop {
 
 .submenu {
     position: absolute;
-    z-index: 200;
+    z-index: var(--athena-z-submenu);
     top: 100%;
     left: 0;
     min-width: 160px;
@@ -2013,7 +2013,7 @@ dialog.dialog::backdrop {
 
 .athena-menu .menu-sheet {
     position: absolute;
-    z-index: 20;
+    z-index: var(--athena-z-sheet);
     top: 100%;
     left: 0;
     min-width: 180px;
@@ -2046,7 +2046,7 @@ dialog.dialog::backdrop {
 
 .athena-menu-bottom-tabs {
     position: fixed;
-    z-index: 30;
+    z-index: var(--athena-z-bar);
     inset: auto 0 0;
     background: var(--athena-menu-bg, var(--athena-bg));
     border-top: var(--athena-border-width) solid var(--athena-line);
@@ -2086,7 +2086,7 @@ dialog.dialog::backdrop {
 
 .athena-menu-responsive.is-tabs {
     position: fixed;
-    z-index: 30;
+    z-index: var(--athena-z-bar);
     inset: auto 0 0;
     background: var(--athena-menu-bg, var(--athena-bg));
     border-top: var(--athena-border-width) solid var(--athena-line);
@@ -2740,7 +2740,7 @@ dialog.dialog[open]::backdrop {
     position: fixed;
     top: 0;
     left: 0;
-    z-index: 1000;
+    z-index: var(--athena-z-overlay);
     margin: 0;
     pointer-events: none;
     box-shadow: var(--athena-shadow);

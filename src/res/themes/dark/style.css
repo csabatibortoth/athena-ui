@@ -3,6 +3,7 @@
 @import url("../default/style.css");
 
 :root {
+    /* copied from :root[data-mode="dark"] in tokens.css by `npm run tokens`: change it there */
     color-scheme: dark;
     --athena-bg: #16181d;
     --athena-fg: #e6e8eb;
@@ -15,6 +16,7 @@
     --athena-overlay: rgb(0 0 0 / 65%);
     --athena-accent: #5b9bd5;
     --athena-accent-fg: #0b1118;
+    --athena-focus: #8cc0ee;
     --athena-danger: #ef6b5e;
     --athena-success: #4cc38a;
     --athena-warning: #e0b04a;
@@ -27,6 +29,23 @@
     --athena-shadow: 0 4px 14px rgb(0 0 0 / 55%);
     --athena-series-1: #6fa3d6; --athena-series-2: #f0a04b; --athena-series-3: #ef7b7d; --athena-series-4: #6fcfc8;
     --athena-series-5: #7bc576; --athena-series-6: #f1d36a; --athena-series-7: #c79bc0; --athena-series-8: #a9b1c0;
+    --athena-tok-comment: #8b95a5;
+    --athena-tok-string: #8fd39c;
+    --athena-tok-number: #f0a56a;
+    --athena-tok-keyword: #c9a0f0;
+    --athena-tok-literal: #7fb8f0;
+    --athena-tok-function: #8fb4ff;
+    --athena-tok-type: #5fd0c8;
+    --athena-tok-property: #f08bb0;
+    --athena-tok-tag: #ff8f8f;
+    --athena-tok-attribute: #e8b86d;
+    --athena-tok-variable: #6fd0f0;
+    --athena-tok-selector: #c9a0f0;
+    --athena-tok-meta: #b4a0f0;
+    --athena-tok-entity: #6fd0f0;
+    --athena-tok-builtin: #7fb8f0;
+    --athena-tok-operator: #c3c8d0;
+    --athena-tok-punctuation: #9aa3b0;
 }
 
 .button-danger,

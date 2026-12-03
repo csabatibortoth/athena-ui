@@ -47,3 +47,21 @@ test("theme switch replaces the stylesheet", async () => {
     await A.setTheme({ id: 0 });
     equal(getComputedStyle(document.documentElement).getPropertyValue("--athena-bg").trim(), "#fff");
 });
+
+test("theme: the layer tokens (ATH-74) give the z-index values of before, and an application can move one", () => {
+    const host = A.el("div", {});
+    document.body.append(host);
+    const expected = { "modal": "1000", "toast-container": "2000", "dropdown-menu": "100", "tooltip-text": "1500", "combobox-list": "100", "submenu": "200" };
+    try {
+        for (const [name, value] of Object.entries(expected)) {
+            const node = A.el("div", { class: name });
+            host.append(node);
+            equal(getComputedStyle(node).zIndex, value, name);
+        }
+        document.documentElement.style.setProperty("--athena-z-toast", "2500");
+        equal(getComputedStyle($1(".toast-container", host)).zIndex, "2500", "the application's value wins");
+    } finally {
+        document.documentElement.style.removeProperty("--athena-z-toast");
+        host.remove();
+    }
+});

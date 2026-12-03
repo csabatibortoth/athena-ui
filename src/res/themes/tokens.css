@@ -81,6 +81,16 @@
     --athena-dialog-large: 720px;
     --athena-row-height: 36px;   /* rows of a virtual table; generateTable({ virtual: { rowHeight } }) sets --row-height on the table */
 
+    /* layers, lowest first: an application's own sticky bars and overlays can go between them. Dialogs and popovers (dropdown menu,
+       tooltip in new browsers) are in the top layer of the browser and need none. Values inside one component (1, 2, 5) are not tokens. */
+    --athena-z-sheet: 20;       /* the sheet of the responsive menu */
+    --athena-z-bar: 30;         /* the bottom tab bar on phones */
+    --athena-z-dropdown: 100;   /* dropdown and autocomplete lists without the popover API */
+    --athena-z-submenu: 200;
+    --athena-z-overlay: 1000;   /* the old modal (openModal), the card that follows the pointer on a board */
+    --athena-z-tooltip: 1500;   /* the CSS tooltip without the popover API */
+    --athena-z-toast: 2000;
+
     /* motion: every transition and animation of Athena UI reads these, so one variable slows down or switches off all of it */
     --athena-duration-fast: 120ms;
     --athena-duration-base: 200ms;
@@ -156,6 +166,7 @@
 /* ... or, when nothing was chosen, by the system */
 @media (prefers-color-scheme: dark) {
     :root:not([data-mode]) {
+        /* copied from :root[data-mode="dark"] in tokens.css by `npm run tokens`: change it there */
         color-scheme: dark;
         --athena-bg: #16181d;
         --athena-fg: #e6e8eb;
