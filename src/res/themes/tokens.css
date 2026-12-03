@@ -35,6 +35,13 @@
     --athena-tone-5: #fde0cc; --athena-tone-5-fg: #8a3a00; --athena-tone-6: #fbd5d5; --athena-tone-6-fg: #9b1c1c;
     --athena-tone-7: #e5defa; --athena-tone-7-fg: #4b2f9a; --athena-tone-8: #e3e6ea; --athena-tone-8-fg: #3b434b;
     --athena-shadow: 0 4px 14px rgb(0 0 0 / 18%);
+    /* chart series, in a fixed order: 3:1 or more against --athena-bg (a test checks it); an application's --series-1 ... --series-8 still win */
+    --athena-series-1: #4e79a7; --athena-series-2: #d9731a; --athena-series-3: #d0393b; --athena-series-4: #3f9a95;
+    --athena-series-5: #3f8a3a; --athena-series-6: #a98a00; --athena-series-7: #94598c; --athena-series-8: #5f6878;
+    /* the tooltip is dark in both modes; the knob of a switch */
+    --athena-tooltip-bg: #222;
+    --athena-tooltip-fg: #fff;
+    --athena-switch-knob: #fff;
     /* code highlighting: at least 4.5:1 on --athena-surface-alt (a test checks it) */
     --athena-tok-comment: #5a6270;
     --athena-tok-string: #0b6e3a;
@@ -125,6 +132,8 @@
     --athena-tone-5: #4d2410; --athena-tone-5-fg: #ffb98a; --athena-tone-6: #55191c; --athena-tone-6-fg: #ff9d9d;
     --athena-tone-7: #36295f; --athena-tone-7-fg: #cdb8ff; --athena-tone-8: #2c3239; --athena-tone-8-fg: #c9d0d8;
     --athena-shadow: 0 4px 14px rgb(0 0 0 / 55%);
+    --athena-series-1: #6fa3d6; --athena-series-2: #f0a04b; --athena-series-3: #ef7b7d; --athena-series-4: #6fcfc8;
+    --athena-series-5: #7bc576; --athena-series-6: #f1d36a; --athena-series-7: #c79bc0; --athena-series-8: #a9b1c0;
     --athena-tok-comment: #8b95a5;
     --athena-tok-string: #8fd39c;
     --athena-tok-number: #f0a56a;
@@ -170,6 +179,8 @@
         --athena-tone-5: #4d2410; --athena-tone-5-fg: #ffb98a; --athena-tone-6: #55191c; --athena-tone-6-fg: #ff9d9d;
         --athena-tone-7: #36295f; --athena-tone-7-fg: #cdb8ff; --athena-tone-8: #2c3239; --athena-tone-8-fg: #c9d0d8;
         --athena-shadow: 0 4px 14px rgb(0 0 0 / 55%);
+        --athena-series-1: #6fa3d6; --athena-series-2: #f0a04b; --athena-series-3: #ef7b7d; --athena-series-4: #6fcfc8;
+        --athena-series-5: #7bc576; --athena-series-6: #f1d36a; --athena-series-7: #c79bc0; --athena-series-8: #a9b1c0;
         --athena-tok-comment: #8b95a5;
         --athena-tok-string: #8fd39c;
         --athena-tok-number: #f0a56a;

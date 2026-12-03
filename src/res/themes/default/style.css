@@ -279,7 +279,7 @@ textarea {
     width: 16px;
     height: 16px;
     border-radius: 50%;
-    background-color: #fff;
+    background-color: var(--athena-switch-knob);
     transition: transform var(--athena-duration-fast) var(--athena-ease-standard);
 }
 
@@ -931,11 +931,16 @@ dialog.dialog::backdrop {
     z-index: 1500;
     padding: 4px 8px;
     border-radius: 4px;
-    background-color: #222;
-    color: #fff;
+    background-color: var(--athena-tooltip-bg);
+    color: var(--athena-tooltip-fg);
     font-size: 0.8em;
     font-weight: 400;
-    white-space: nowrap;
+    /* short tips stay on one line, a long one wraps instead of running off a phone screen */
+    box-sizing: border-box;
+    width: max-content;
+    max-width: min(20rem, calc(100vw - 16px));
+    white-space: normal;
+    overflow-wrap: anywhere;
     pointer-events: none;
     visibility: hidden;
     opacity: 0;
@@ -1822,16 +1827,25 @@ dialog.dialog::backdrop {
 }
 
 /* Charts: series colours, tooltip, legend, table of values.
-   An application sets --series-1 ... --series-8 (on :root or per theme) to recolour every chart. */
+   The colours are the tokens --athena-series-1 ... -8 (light and dark); an application's --series-1 ... --series-8 (on :root or per theme) still win.
+   The HTML legend (legend: "html") uses the same rule. */
 
-.athena-chart .s1 { color: var(--series-1, #4e79a7); }
-.athena-chart .s2 { color: var(--series-2, #f28e2b); }
-.athena-chart .s3 { color: var(--series-3, #e15759); }
-.athena-chart .s4 { color: var(--series-4, #76b7b2); }
-.athena-chart .s5 { color: var(--series-5, #59a14f); }
-.athena-chart .s6 { color: var(--series-6, #edc948); }
-.athena-chart .s7 { color: var(--series-7, #b07aa1); }
-.athena-chart .s8 { color: var(--series-8, #ff9da7); }
+.athena-chart .s1,
+.chart-legend-swatch .s1 { color: var(--series-1, var(--athena-series-1)); }
+.athena-chart .s2,
+.chart-legend-swatch .s2 { color: var(--series-2, var(--athena-series-2)); }
+.athena-chart .s3,
+.chart-legend-swatch .s3 { color: var(--series-3, var(--athena-series-3)); }
+.athena-chart .s4,
+.chart-legend-swatch .s4 { color: var(--series-4, var(--athena-series-4)); }
+.athena-chart .s5,
+.chart-legend-swatch .s5 { color: var(--series-5, var(--athena-series-5)); }
+.athena-chart .s6,
+.chart-legend-swatch .s6 { color: var(--series-6, var(--athena-series-6)); }
+.athena-chart .s7,
+.chart-legend-swatch .s7 { color: var(--series-7, var(--athena-series-7)); }
+.athena-chart .s8,
+.chart-legend-swatch .s8 { color: var(--series-8, var(--athena-series-8)); }
 
 .athena-chart .chart-bar,
 .athena-chart .chart-slice,
@@ -4026,14 +4040,6 @@ a.stat-link {
     outline-offset: 1px;
 }
 
-.chart-legend-swatch .s1 { color: var(--series-1, #4e79a7); }
-.chart-legend-swatch .s2 { color: var(--series-2, #f28e2b); }
-.chart-legend-swatch .s3 { color: var(--series-3, #e15759); }
-.chart-legend-swatch .s4 { color: var(--series-4, #76b7b2); }
-.chart-legend-swatch .s5 { color: var(--series-5, #59a14f); }
-.chart-legend-swatch .s6 { color: var(--series-6, #edc948); }
-.chart-legend-swatch .s7 { color: var(--series-7, #b07aa1); }
-.chart-legend-swatch .s8 { color: var(--series-8, #ff9da7); }
 .chart-legend-swatch .chart-swatch {
     fill: currentColor;
 }

@@ -25,6 +25,8 @@
     --athena-tone-5: #4d2410; --athena-tone-5-fg: #ffb98a; --athena-tone-6: #55191c; --athena-tone-6-fg: #ff9d9d;
     --athena-tone-7: #36295f; --athena-tone-7-fg: #cdb8ff; --athena-tone-8: #2c3239; --athena-tone-8-fg: #c9d0d8;
     --athena-shadow: 0 4px 14px rgb(0 0 0 / 55%);
+    --athena-series-1: #6fa3d6; --athena-series-2: #f0a04b; --athena-series-3: #ef7b7d; --athena-series-4: #6fcfc8;
+    --athena-series-5: #7bc576; --athena-series-6: #f1d36a; --athena-series-7: #c79bc0; --athena-series-8: #a9b1c0;
 }
 
 .button-danger,

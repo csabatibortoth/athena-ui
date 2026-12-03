@@ -563,6 +563,13 @@ test("charts: types, theme colours, tooltip, legend toggle, time axis, table of 
     document.documentElement.style.setProperty("--series-1", "rgb(1, 2, 3)");
     equal(getComputedStyle($1("#c-bar .chart-bar.s1")).fill, "rgb(1, 2, 3)");
     document.documentElement.style.removeProperty("--series-1");
+    // without --series-N the token --athena-series-N of the mode is used (ATH-73)
+    const probe = A.el("span", { class: "probe" });
+    document.body.append(probe);
+    probe.style.color = "var(--athena-series-2)";
+    assert(getComputedStyle(probe).color !== "rgb(0, 0, 0)" && getComputedStyle(probe).color !== "", "the token --athena-series-2 is set");
+    equal(getComputedStyle($1("#c-bar .chart-bar.s2")).fill, getComputedStyle(probe).color, "series 2 is the token by default");
+    probe.remove();
     // area draws a path under the line
     assert($1("#c-area .chart-area") && $1("#c-line .chart-area") === null, "area only in the area chart");
     // tooltip on focus and hover, named points
@@ -1417,6 +1424,10 @@ test("dropdown and tooltip without the popover API: the plain fallback (hidden, 
         const button = A.generateButton({ parent: "wrapper", text: "Old help" }).element;
         const tip = A.generateTooltip(button, "A tooltip");
         assert(!tip.hasAttribute("popover") && tip.classList.contains("tooltip-text"), "a CSS tooltip");
+        const short = tip.getBoundingClientRect().height;
+        const long = A.generateTooltip(A.generateButton({ parent: "wrapper", text: "Long help" }).element, "A long tooltip text ".repeat(12));
+        const box = long.getBoundingClientRect();
+        assert(box.width <= 320.5 && box.height > short * 1.5, `a long CSS tooltip wraps within 20rem (ATH-73): ${box.width} x ${box.height}`);
         equal(button.getAttribute("aria-describedby"), tip.id);
     } finally {
         HTMLElement.prototype.showPopover = real;
@@ -4697,6 +4708,7 @@ test("chart: legend html is a list of buttons beside the drawing that hide and s
     equal(list.getAttribute("aria-label"), "Series");
     const buttons = $$("button", list);
     equal(buttons.map(b => b.textContent).join(","), "CPU,Memory");
+    equal(getComputedStyle($1(".chart-legend-swatch .s2", list)).color, getComputedStyle($1(".s2", svg)).color, "legend swatch and line share the series colour");
     assert(buttons.every(b => b.getAttribute("aria-pressed") === "true"), "all shown");
     equal(svg.querySelectorAll(".chart-hidden").length, 0);
     buttons[1].click();

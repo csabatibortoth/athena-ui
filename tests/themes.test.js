@@ -47,5 +47,22 @@ describe("themes", () => {
             }
             assert.equal(blocks, [...css.matchAll(/--athena-tone-1:/g)].length);
         });
+        test(`${file}: the eight chart series (ATH-73) stand out from the page, 3:1 (WCAG 1.4.11), and a block that sets one sets all`, () => {
+            const css = readFileSync(new URL(`../${file}`, import.meta.url), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+            let blocks = 0;
+            for (const [block] of css.matchAll(/\{[^{}]*\}/g)) {
+                const prefix = /--athena-series-1:/.test(block) ? "--athena-series" : /--series-1:/.test(block) ? "--series" : null;
+                if (!prefix) continue;
+                blocks++;
+                const bg = /--athena-bg:\s*(#[0-9a-fA-F]{3,6})\b/.exec(block)?.[1];
+                assert.ok(bg, `a block with series colours has no --athena-bg: ${block.slice(0, 60)}`);
+                for (let n = 1; n <= 8; n++) {
+                    const colour = new RegExp(`${prefix}-${n}:\\s*(#[0-9a-fA-F]{3,6})\\b`).exec(block)?.[1];
+                    assert.ok(colour, `series ${n} is missing in ${block.slice(0, 60)}`);
+                    assert.ok(contrast(colour, bg) >= 3, `series ${n} ${colour} on ${bg}: ${contrast(colour, bg).toFixed(2)}:1`);
+                }
+            }
+            assert.equal(blocks, [...css.matchAll(/--(?:athena-)?series-1:/g)].length);
+        });
     }
 });

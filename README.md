@@ -241,7 +241,8 @@ Charts are inline SVG, nothing is styled inline (a strict Content-Security-Polic
 first series, one slice per label. `sparkline` is a small line without axes (120 x 32 by default) for a table cell or a tile.
 Other options: `id`, `width` (600), `height` (360), `legend`, `zero: false` (a line chart's value axis may start near the smallest value).
 
-- **Colours** come from the theme: `--series-1` ... `--series-8` (see `appearance.css`), so every chart follows light / dark. `color` overrides one series.
+- **Colours** come from the theme: the tokens `--athena-series-1` ... `-8` (a light and a dark set, each 3:1 or more against the page), or an application's own
+  `--series-1` ... `--series-8`, which win (see `appearance.css`), so every chart follows light / dark. `color` overrides one series.
 - **Tooltips** show on hover and on keyboard focus (every point and bar is focusable and named). In a long line chart the tooltip follows the pointer.
 - **Legend**: click (or Enter / Space) on an entry hides and shows that series.
 - **Time axis**: `times: [Date | ms | "2026-11-19T10:00"]` (line and area). Ticks fall on round times, points sit at their real distance.
