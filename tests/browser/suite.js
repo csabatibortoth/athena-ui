@@ -203,6 +203,11 @@ test("dialogs: confirm, Esc, prompt validation, backdrop semantics", async () =>
     await tick();
     equal($1(".dialog .field-error").textContent, "need");
     $1(".dialog input").value = "Zed";
+    $1(".dialog .field-error").textContent = "";
+    key($1(".dialog input"), "Enter", { isComposing: true });
+    await tick();
+    assert($1(".dialog")?.open, "Enter during IME composition does not submit the prompt");
+    equal($1(".dialog .field-error").textContent, "", "no validation ran during composition");
     $1(".dialog-footer button:last-child").click();
     equal(await promise, "Zed");
 });
@@ -4035,6 +4040,8 @@ test("table: selection, sort, inline edit, csv", () => {
     cell.dispatchEvent(new MouseEvent("dblclick", { bubbles: true }));
     const input = $1("#tt .athena-table-edit");
     input.value = "7";
+    key(input, "Enter", { isComposing: true });
+    assert($1("#tt .athena-table-edit") === input && edits.length === 0, "Enter during IME composition does not finish the edit");
     key(input, "Enter");
     assert(edits.length === 1 && edits[0][1] === 7 && rows[2].a === 7, "inline edit");
     assert(table.toCsv().startsWith("N,a\r\n") && table.toCsv().includes('"c, d"'), "csv");

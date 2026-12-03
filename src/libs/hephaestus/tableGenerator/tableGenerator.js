@@ -381,6 +381,7 @@ export function generateTable(options = {}) {
             render();
         };
         input.addEventListener("keydown", e => {
+            if (e.isComposing || e.keyCode === 229) return; // Enter commits an IME composition, it does not finish the edit
             if (e.key === "Enter") finish(true);
             else if (e.key === "Escape") {
                 e.stopPropagation();

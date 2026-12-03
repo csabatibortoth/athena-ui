@@ -213,6 +213,7 @@ export function promptDialog(message, { title, value = "", placeholder, type = "
         return !text;
     };
     input.addEventListener("keydown", event => {
+        if (event.isComposing || event.keyCode === 229) return; // Enter commits an IME composition, it does not submit
         if (event.key === "Enter") input.closest(".dialog").querySelector(".dialog-footer button:last-child").click();
     });
     return showDialog({
