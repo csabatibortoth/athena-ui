@@ -210,6 +210,56 @@ describe("what a person does", { skip }, () => {
         });
     });
 
+    test("the Studio theme (ATH-80): the default, a header on one line that stays on top, tabs at the bottom of a phone, readable", { timeout: 240000 }, () => withPage("/forms", async page => {
+        const ratio = `((a, b) => {
+            const channel = text => text.match(/[0-9.]+/g).slice(0, 3).map(v => v / 255).map(c => c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+            const light = text => { const [r, g, b] = channel(text); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+            const [high, low] = [light(a), light(b)].sort((x, y) => y - x);
+            return (high + 0.05) / (low + 0.05);
+        })`;
+        await page.waitFor(`document.querySelector(".page-title") && document.querySelector("form input")`, { timeout: 90000 });
+        assert.equal(await page.eval(`document.documentElement.dataset.theme`), "studio", "a new visitor sees Studio");
+        for (const mode of ["light", "dark"]) {
+            await page.eval(`document.documentElement.dataset.mode = "${mode}"`);
+            await page.send("Emulation.setDeviceMetricsOverride", { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+            await new Promise(resolve => setTimeout(resolve, 250));
+            assert.ok(await page.eval(`document.getElementById("header").getBoundingClientRect().height`) < 70, `${mode}: the header is one line at 1440 px`);
+            await page.eval(`scrollTo(0, 600)`);
+            await new Promise(resolve => setTimeout(resolve, 100));
+            assert.equal(await page.eval(`Math.round(document.getElementById("header").getBoundingClientRect().top)`), 0, `${mode}: the header stays on top`);
+            const canvas = await page.eval(`getComputedStyle(document.body).backgroundColor`);
+            const texts = await page.eval(`[...document.querySelectorAll("#header .menu-control, .page-description, .demo-block > p")].map(node => getComputedStyle(node).color)`);
+            const lowest = Math.min(...await page.eval(`${JSON.stringify(texts)}.map(color => ${ratio}(color, ${JSON.stringify(canvas)}))`));
+            assert.ok(lowest >= 4.5, `${mode}: text ${lowest.toFixed(2)}:1`);
+            const edge = await page.eval(`${ratio}(getComputedStyle(document.querySelector("form input")).borderTopColor, ${JSON.stringify(canvas)})`);
+            assert.ok(edge >= 3, `${mode}: the edge of a field ${edge.toFixed(2)}:1`);
+            await page.eval(`scrollTo(0, 0)`);
+        }
+        // a backdrop-filter on the header would make it the box of the fixed tab bar: the tabs would stand at the top of the page
+        await page.send("Emulation.setDeviceMetricsOverride", { width: 375, height: 800, deviceScaleFactor: 1, mobile: true });
+        await page.waitFor(`document.querySelector("#header .athena-menu.is-tabs")`);
+        await new Promise(resolve => setTimeout(resolve, 250));
+        assert.equal(await page.eval(`Math.round(document.querySelector("#header .athena-menu.is-tabs").getBoundingClientRect().bottom)`), 800, "the tabs are at the bottom");
+        assert.equal(await page.eval(`document.documentElement.scrollWidth - document.documentElement.clientWidth`), 0);
+    }));
+
+    test("the router with keepPage (ATH-52): the Navigation page stays, busy, until the slow page is ready; without it the page is blank meanwhile", { timeout: 240000 }, () => withPage("/navigation", async page => {
+        const open = label => page.eval(`[...document.querySelectorAll(".athena-button")].find(button => button.textContent === ${JSON.stringify(label)}).click()`);
+        const state = () => page.eval(`(() => { const w = document.getElementById("wrapper"); return [location.hash, document.querySelector(".page-title")?.textContent ?? "", w.getAttribute("aria-busy")]; })()`);
+        await page.waitFor(`[...document.querySelectorAll(".athena-button")].some(button => button.textContent === "Open it with keepPage")`, { timeout: 90000 });
+        await open("Open it with keepPage");
+        await new Promise(resolve => setTimeout(resolve, 600));
+        assert.deepEqual(await state(), ["#/slow", "Navigation", "true"], "kept and busy");
+        await page.waitFor(`document.querySelector(".page-title")?.textContent === "A slow page"`, { timeout: 20000 });
+        assert.equal((await state())[2], null, "not busy any more");
+        await page.eval(`location.hash = "#/navigation"`);
+        await page.waitFor(`[...document.querySelectorAll(".athena-button")].some(button => button.textContent === "Open the slow page")`, { timeout: 20000 });
+        await open("Open the slow page");
+        await new Promise(resolve => setTimeout(resolve, 300));
+        assert.deepEqual(await state(), ["#/slow", "", null], "blank without keepPage");
+        await page.waitFor(`document.querySelector(".page-title")?.textContent === "A slow page"`, { timeout: 20000 });
+    }));
+
     test("widgets: a statistic fits its widget at the default size", { timeout: 240000 }, () => withPage("/widgets", async page => {
         await page.waitFor(`document.querySelectorAll("#dashboard .widget .stat").length === 2`, { timeout: 90000 });
         const over = await page.eval(`[...document.querySelectorAll("#dashboard .widget .stat")].map(stat => stat.parentElement.scrollHeight - stat.parentElement.clientHeight)`);

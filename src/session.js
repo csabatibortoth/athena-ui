@@ -1,5 +1,5 @@
 //session entry of Athena UI: the session cookie, createAuthState, Cookies
-//Import only what you use: `import { generateTable } from "athena-ui-js/session"`.
+//Import only what you use: `import { setSession } from "athena-ui-js/session"`.
 //LICENCE: MIT
 //Repository: https://github.com/csabatibortoth/athena-ui
 

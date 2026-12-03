@@ -4,7 +4,8 @@
  * @param {object} options
  * @param {Object<string, Function|{handler: Function, title?: string}>} options.routes path pattern -> page
  *        function. Patterns support `:param` segments and a trailing `*`. A page function is called with
- *        `{ path, params, query }` after the outlet was emptied, and may return a promise.
+ *        `{ path, params, query, outlet, signal }` after the outlet was emptied, and may return a promise. `outlet` is the element to draw
+ *        into; `signal` is aborted when a newer navigation takes over (pass it to fetch).
  * @param {string} [options.outlet="wrapper"] id of the element the pages are rendered into
  * @param {"hash"|"history"} [options.mode="hash"] "history" needs the server to answer every path with the page
  * @param {(context) => void} [options.notFound] called when no route matches
@@ -20,6 +21,11 @@
  * @param {boolean} [options.transition=false] a page change is a view transition (document.startViewTransition): the old page cross-fades into the new one,
  *        and elements with a `view-transition-name` move from one page to the next. Without the API, or under reduced motion, nothing changes. The old page
  *        stays on the screen until the page function of the new one is done, so pages that need long to build should draw something quickly.
+ * @param {boolean} [options.keepPage=false] the old page stays until the new one is ready: the page function draws into `context.outlet`, an
+ *        element not yet in the document, which replaces the old page when the function is done (`onRender` runs then). After `loadingDelay` ms
+ *        the outlet gets aria-busy and the class athena-router-loading. A redirect, or `navigate(path, { keepPage: false })` (sign out), empties
+ *        it at once. An error shows what the page drew and is thrown on.
+ * @param {number} [options.loadingDelay=300]
  * @param {object} [options.auth] sign-in rules for routes, see the route options below
  * @param {() => boolean} [options.auth.isSignedIn]
  * @param {(role: string) => boolean} [options.auth.hasRole]
@@ -53,6 +59,8 @@ export function createRouter(options?: {
     focusContent?: boolean;
     scrollTop?: boolean;
     transition?: boolean;
+    keepPage?: boolean;
+    loadingDelay?: number;
     auth?: {
         isSignedIn?: () => boolean;
         hasRole?: (role: string) => boolean;

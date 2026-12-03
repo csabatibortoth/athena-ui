@@ -2,7 +2,7 @@
 //Author: Csaba Tóth https://github.com/csabatibortoth/
 //LICENCE: MIT
 //Repository: https://github.com/csabatibortoth/athena-ui
-//Version: 2.14.0
+//Version: 2.15.0
 
 // The whole API as ES module exports. There are no side effects: importing this file does not touch the page, does not load a script and does not
 // put anything on globalThis. For pages that need globals use `athena-ui-js/classic`, and to download only what you use import from the entry points
@@ -39,7 +39,7 @@ export * from "./libs/hephaestus/componentGenerator/componentGenerator.js";
 export * from "./libs/hephaestus/inputGenerator/inputGenerator.js";
 export * from "./libs/hephaestus/inputGenerator/dropZoneGenerator.js";
 export * from "./libs/hephaestus/inputGenerator/richTextGenerator.js";
-export { el, setContent, resolveElement, asHandle, createSafeBuilder } from "./libs/core/dom.js";
+export { el, setContent, resolveElement, resolveParent, asHandle, createSafeBuilder } from "./libs/core/dom.js";
 export * from "./libs/core/sanitize.js";
 export * from "./libs/hephaestus/router/router.js";
 export * from "./libs/hephaestus/auth/session.js";

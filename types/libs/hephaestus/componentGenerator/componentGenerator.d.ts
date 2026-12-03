@@ -85,6 +85,7 @@ export function initialsOf(name?: string): string;
  * @param {string} [options.name]
  * @param {string} [options.src]
  * @param {"small"|"large"} [options.size]
+ * @param {boolean} [options.decorative] the name is written next to it: aria-hidden
  * @returns {HTMLElement}
  */
 export function generateAvatar(options?: {
@@ -92,6 +93,7 @@ export function generateAvatar(options?: {
     name?: string;
     src?: string;
     size?: "small" | "large";
+    decorative?: boolean;
 }): HTMLElement;
 /**
  * Generates a KPI tile: a label, a big value and an optional change.

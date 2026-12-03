@@ -22,7 +22,7 @@ select,
 textarea {
     background-color: var(--athena-bg);
     color: var(--athena-fg);
-    border: var(--athena-border-width) solid var(--athena-line);
+    border: var(--athena-border-width) solid var(--athena-field-border, var(--athena-line));
     border-radius: 3px;
     padding: 4px 6px;
     font: inherit;
@@ -84,7 +84,7 @@ textarea {
 .modal {
     display: none;
     position: fixed;
-    z-index: 1000;
+    z-index: var(--athena-z-overlay);
     inset: 0;
     padding-top: 100px;
     overflow: auto;
@@ -279,7 +279,7 @@ textarea {
     width: 16px;
     height: 16px;
     border-radius: 50%;
-    background-color: #fff;
+    background-color: var(--athena-switch-knob);
     transition: transform var(--athena-duration-fast) var(--athena-ease-standard);
 }
 
@@ -380,7 +380,7 @@ textarea {
     position: fixed;
     top: var(--athena-toast-y, 16px);
     right: var(--athena-toast-x, 16px);
-    z-index: 2000;
+    z-index: var(--athena-z-toast);
     display: flex;
     flex-direction: column;
     gap: var(--athena-space-2);
@@ -656,7 +656,7 @@ dialog.dialog::backdrop {
 
 .dropdown-menu {
     position: absolute;
-    z-index: 100;
+    z-index: var(--athena-z-dropdown);
     left: 0;
     min-width: 180px;
     margin-top: 4px;
@@ -928,14 +928,19 @@ dialog.dialog::backdrop {
     bottom: calc(100% + 6px);
     left: 50%;
     transform: translateX(-50%);
-    z-index: 1500;
+    z-index: var(--athena-z-tooltip);
     padding: 4px 8px;
     border-radius: 4px;
-    background-color: #222;
-    color: #fff;
+    background-color: var(--athena-tooltip-bg);
+    color: var(--athena-tooltip-fg);
     font-size: 0.8em;
     font-weight: 400;
-    white-space: nowrap;
+    /* short tips stay on one line, a long one wraps instead of running off a phone screen */
+    box-sizing: border-box;
+    width: max-content;
+    max-width: min(20rem, calc(100vw - 16px));
+    white-space: normal;
+    overflow-wrap: anywhere;
     pointer-events: none;
     visibility: hidden;
     opacity: 0;
@@ -970,7 +975,7 @@ dialog.dialog::backdrop {
 
 .combobox-multiple {
     padding: 2px 4px;
-    border: var(--athena-border-width) solid var(--athena-line);
+    border: var(--athena-border-width) solid var(--athena-field-border, var(--athena-line));
     border-radius: 3px;
     background-color: var(--athena-bg);
 }
@@ -1014,7 +1019,7 @@ dialog.dialog::backdrop {
     top: 100%;
     left: 0;
     right: 0;
-    z-index: 100;
+    z-index: var(--athena-z-dropdown);
     max-height: 220px;
     overflow-y: auto;
     margin: 2px 0 0;
@@ -1356,7 +1361,7 @@ dialog.dialog::backdrop {
 
 .submenu {
     position: absolute;
-    z-index: 200;
+    z-index: var(--athena-z-submenu);
     top: 100%;
     left: 0;
     min-width: 160px;
@@ -1822,16 +1827,25 @@ dialog.dialog::backdrop {
 }
 
 /* Charts: series colours, tooltip, legend, table of values.
-   An application sets --series-1 ... --series-8 (on :root or per theme) to recolour every chart. */
+   The colours are the tokens --athena-series-1 ... -8 (light and dark); an application's --series-1 ... --series-8 (on :root or per theme) still win.
+   The HTML legend (legend: "html") uses the same rule. */
 
-.athena-chart .s1 { color: var(--series-1, #4e79a7); }
-.athena-chart .s2 { color: var(--series-2, #f28e2b); }
-.athena-chart .s3 { color: var(--series-3, #e15759); }
-.athena-chart .s4 { color: var(--series-4, #76b7b2); }
-.athena-chart .s5 { color: var(--series-5, #59a14f); }
-.athena-chart .s6 { color: var(--series-6, #edc948); }
-.athena-chart .s7 { color: var(--series-7, #b07aa1); }
-.athena-chart .s8 { color: var(--series-8, #ff9da7); }
+.athena-chart .s1,
+.chart-legend-swatch .s1 { color: var(--series-1, var(--athena-series-1)); }
+.athena-chart .s2,
+.chart-legend-swatch .s2 { color: var(--series-2, var(--athena-series-2)); }
+.athena-chart .s3,
+.chart-legend-swatch .s3 { color: var(--series-3, var(--athena-series-3)); }
+.athena-chart .s4,
+.chart-legend-swatch .s4 { color: var(--series-4, var(--athena-series-4)); }
+.athena-chart .s5,
+.chart-legend-swatch .s5 { color: var(--series-5, var(--athena-series-5)); }
+.athena-chart .s6,
+.chart-legend-swatch .s6 { color: var(--series-6, var(--athena-series-6)); }
+.athena-chart .s7,
+.chart-legend-swatch .s7 { color: var(--series-7, var(--athena-series-7)); }
+.athena-chart .s8,
+.chart-legend-swatch .s8 { color: var(--series-8, var(--athena-series-8)); }
 
 .athena-chart .chart-bar,
 .athena-chart .chart-slice,
@@ -1999,7 +2013,7 @@ dialog.dialog::backdrop {
 
 .athena-menu .menu-sheet {
     position: absolute;
-    z-index: 20;
+    z-index: var(--athena-z-sheet);
     top: 100%;
     left: 0;
     min-width: 180px;
@@ -2032,7 +2046,7 @@ dialog.dialog::backdrop {
 
 .athena-menu-bottom-tabs {
     position: fixed;
-    z-index: 30;
+    z-index: var(--athena-z-bar);
     inset: auto 0 0;
     background: var(--athena-menu-bg, var(--athena-bg));
     border-top: var(--athena-border-width) solid var(--athena-line);
@@ -2072,7 +2086,7 @@ dialog.dialog::backdrop {
 
 .athena-menu-responsive.is-tabs {
     position: fixed;
-    z-index: 30;
+    z-index: var(--athena-z-bar);
     inset: auto 0 0;
     background: var(--athena-menu-bg, var(--athena-bg));
     border-top: var(--athena-border-width) solid var(--athena-line);
@@ -2108,6 +2122,37 @@ dialog.dialog::backdrop {
     inset: auto 0 56px;
     margin: 0;
     border-radius: var(--athena-radius) var(--athena-radius) 0 0;
+}
+
+/* The router with keepPage: the old page while the next one is loading (after loadingDelay) */
+.athena-router-loading {
+    cursor: progress;
+}
+
+.athena-router-loading > * {
+    opacity: 0.55;
+    transition: opacity var(--athena-duration-fast) var(--athena-ease-standard);
+}
+
+/* Equal tabs (option equalTabs): every tab the same width, never below --athena-menu-tab-min (then the bar scrolls as above);
+   a long label wraps onto two lines at most (its whole text is still what a screen reader hears). Short labels read best. */
+.athena-menu-equal-tabs:is(.athena-menu-bottom-tabs, .is-tabs) .menu-item {
+    flex: 1 1 0;
+    min-width: var(--athena-menu-tab-min, 48px);
+}
+
+.athena-menu-equal-tabs:is(.athena-menu-bottom-tabs, .is-tabs) .menu-label {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+    max-width: 100%;
+    overflow-wrap: anywhere;   /* a word that does not fit is hyphenated where the browser can (lang on <html>), else broken */
+    -webkit-hyphens: auto;
+    hyphens: auto;
+    line-height: 1.2;
+    text-align: center;
 }
 
 /* A vertical rail (layout "vertical", or orientation "vertical" above the breakpoint): items below each other, sheets beside them */
@@ -2726,7 +2771,7 @@ dialog.dialog[open]::backdrop {
     position: fixed;
     top: 0;
     left: 0;
-    z-index: 1000;
+    z-index: var(--athena-z-overlay);
     margin: 0;
     pointer-events: none;
     box-shadow: var(--athena-shadow);
@@ -3422,7 +3467,7 @@ dialog.dialog[open]::backdrop {
     flex: 1;
     min-width: 8rem;
     padding: 3px 6px;
-    border: var(--athena-border-width) solid var(--athena-line);
+    border: var(--athena-border-width) solid var(--athena-field-border, var(--athena-line));
     border-radius: var(--athena-radius);
     background: var(--athena-bg);
     color: var(--athena-fg);
@@ -4026,14 +4071,6 @@ a.stat-link {
     outline-offset: 1px;
 }
 
-.chart-legend-swatch .s1 { color: var(--series-1, #4e79a7); }
-.chart-legend-swatch .s2 { color: var(--series-2, #f28e2b); }
-.chart-legend-swatch .s3 { color: var(--series-3, #e15759); }
-.chart-legend-swatch .s4 { color: var(--series-4, #76b7b2); }
-.chart-legend-swatch .s5 { color: var(--series-5, #59a14f); }
-.chart-legend-swatch .s6 { color: var(--series-6, #edc948); }
-.chart-legend-swatch .s7 { color: var(--series-7, #b07aa1); }
-.chart-legend-swatch .s8 { color: var(--series-8, #ff9da7); }
 .chart-legend-swatch .chart-swatch {
     fill: currentColor;
 }

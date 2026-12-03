@@ -47,5 +47,38 @@ describe("themes", () => {
             }
             assert.equal(blocks, [...css.matchAll(/--athena-tone-1:/g)].length);
         });
+        test(`${file}: the eight chart series (ATH-73) stand out from the page, 3:1 (WCAG 1.4.11), and a block that sets one sets all`, () => {
+            const css = readFileSync(new URL(`../${file}`, import.meta.url), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+            let blocks = 0;
+            for (const [block] of css.matchAll(/\{[^{}]*\}/g)) {
+                const prefix = /--athena-series-1:/.test(block) ? "--athena-series" : /--series-1:/.test(block) ? "--series" : null;
+                if (!prefix) continue;
+                blocks++;
+                const bg = /--athena-bg:\s*(#[0-9a-fA-F]{3,6})\b/.exec(block)?.[1];
+                assert.ok(bg, `a block with series colours has no --athena-bg: ${block.slice(0, 60)}`);
+                for (let n = 1; n <= 8; n++) {
+                    const colour = new RegExp(`${prefix}-${n}:\\s*(#[0-9a-fA-F]{3,6})\\b`).exec(block)?.[1];
+                    assert.ok(colour, `series ${n} is missing in ${block.slice(0, 60)}`);
+                    assert.ok(contrast(colour, bg) >= 3, `series ${n} ${colour} on ${bg}: ${contrast(colour, bg).toFixed(2)}:1`);
+                }
+            }
+            assert.equal(blocks, [...css.matchAll(/--(?:athena-)?series-1:/g)].length);
+        });
+        test(`${file}: the edge of a field (ATH-59) is 3:1 against the page and the surface (WCAG 1.4.11), in every block that sets the lines`, () => {
+            const css = readFileSync(new URL(`../${file}`, import.meta.url), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+            let blocks = 0;
+            for (const [block] of css.matchAll(/\{[^{}]*\}/g)) {
+                if (!/--athena-line:/.test(block)) continue;
+                blocks++;
+                const token = name => new RegExp(`--athena-${name}:\\s*(#[0-9a-fA-F]{3,6})\\b`).exec(block)?.[1];
+                const edge = token("field-border");
+                assert.ok(edge, `--athena-field-border is missing in ${block.slice(0, 60)}`);
+                for (const name of ["bg", "surface"]) {
+                    if (!token(name)) continue;
+                    assert.ok(contrast(edge, token(name)) >= 3, `field edge ${edge} on ${name} ${token(name)}: ${contrast(edge, token(name)).toFixed(2)}:1`);
+                }
+            }
+            assert.ok(blocks > 0 || !/--athena-line:/.test(css));
+        });
     }
 });

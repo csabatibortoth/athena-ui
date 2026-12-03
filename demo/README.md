@@ -20,7 +20,7 @@ npm run demo:build      # makes demo/dist, the package that is deployed
 | Folder | |
 | --- | --- |
 | `demo/server.mjs`, `demo/api.mjs` | Static files with security headers, ETag and gzip; the API: hosts (100,000 made up ones, always the same), metrics (a signal that depends only on the time), a sign in with a session cookie (HttpOnly, SameSite=Strict, Secure on https), two accounts |
-| `demo/public/` | The pages (`pages/*.js`, one per group of components, loaded when first visited) and `demo.css` (a theme of its own, "Ocean", is two blocks of tokens) |
+| `demo/public/` | The pages (`pages/*.js`, one per group of components, loaded when first visited) and `demo.css`: the demo's own themes, "Studio" (the default look: two blocks of tokens and a few rules for the frame), "Ocean" (only two blocks of tokens) and "Bridge" (inspired by LCARS) |
 | `demo/tests/` | `demo.test.mjs` (server and API, with Node's test runner), `browser.test.mjs` (the pages in headless Chrome through the DevTools protocol, `cdp.mjs`) |
 | `demo/scripts/` | `build-package.mjs` (the deployment package; `build.json` in it names the commit, shown in the footer), `smoke.mjs` (a check of the running site) |
 

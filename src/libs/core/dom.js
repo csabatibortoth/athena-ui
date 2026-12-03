@@ -88,9 +88,32 @@ export function resolveElement(target) {
     }
 }
 
-// Appends a node to a parent given as element, id or selector. Falls back to the body.
+const warned = new Set();
+/**
+ * The element a component is added to: the parent given as element, id or selector, else the body. A parent that WAS given but is not in
+ * the page (a typo in an id, a view that is not drawn yet) is warned about once in the console, because the component then lands at the end
+ * of the page, where it is easy to miss.
+ *
+ * @param {Element|string|null|undefined} parent
+ * @param {string} [what="the component"] named in the warning
+ * @returns {HTMLElement}
+ */
+export function resolveParent(parent, what = "the component") {
+    const found = resolveElement(parent);
+    if (found) return found;
+    if (parent != null && parent !== "") {
+        const key = `${what}|${typeof parent === "string" ? parent : "element"}`;
+        if (!warned.has(key)) {
+            warned.add(key);
+            console.warn(`Athena UI: the parent ${typeof parent === "string" ? JSON.stringify(parent) : "element"} of ${what} was not found, so it is added to the end of the page (document.body).`);
+        }
+    }
+    return document.body;
+}
+
+// Appends a node to a parent given as element, id or selector. Falls back to the body (with a warning when a parent was given, see resolveParent).
 export function mount(parent, node) {
-    (resolveElement(parent) ?? document.body).append(node);
+    resolveParent(parent, node?.classList?.[0] ? `.${node.classList[0]}` : `<${node?.localName ?? "element"}>`).append(node);
     return node;
 }
 

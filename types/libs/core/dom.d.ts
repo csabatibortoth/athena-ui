@@ -37,6 +37,16 @@ export function setContent(node: any, content: any): any;
  * An id wins over a selector with the same text. Returns null when nothing matches.
  */
 export function resolveElement(target: any): Element;
+/**
+ * The element a component is added to: the parent given as element, id or selector, else the body. A parent that WAS given but is not in
+ * the page (a typo in an id, a view that is not drawn yet) is warned about once in the console, because the component then lands at the end
+ * of the page, where it is easy to miss.
+ *
+ * @param {Element|string|null|undefined} parent
+ * @param {string} [what="the component"] named in the warning
+ * @returns {HTMLElement}
+ */
+export function resolveParent(parent: Element | string | null | undefined, what?: string): HTMLElement;
 export function mount(parent: any, node: any): any;
 /**
  * Gives a component the same handle as every other one: { element, update(), destroy() }.

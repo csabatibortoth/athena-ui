@@ -48,4 +48,4 @@ import config from "./libs/config/config.js";
 import { loadScript } from "./libs/hephaestus/hephaestus.js";
 export { config, loadScript };
 export { init, createApp, setTheme } from "./app.js";
-export { el, setContent, resolveElement, asHandle, createSafeBuilder } from "./libs/core/dom.js";
+export { el, setContent, resolveElement, resolveParent, asHandle, createSafeBuilder } from "./libs/core/dom.js";

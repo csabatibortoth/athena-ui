@@ -5,7 +5,7 @@
 //Moved here from HTMLControlGenerator 0.4.1 (https://github.com/csabatibortoth/HTMLControlGenerator), which is no longer developed.
 //The calls are the same; there is no jQuery in it any more (since 2.0 `create` returns the element, not a jQuery object).
 
-import { el, resolveElement } from "./dom.js";
+import { el, resolveParent } from "./dom.js";
 import { noBodyOrParentError, reportError, undefinedError, wrongInputTypeError } from "./errors.js";
 
 // Inputs, select and lists (ul / ol with items) from a plain options object, without jQuery.
@@ -108,7 +108,7 @@ export function registerControl(inputType, factory) {
 export function generateControl(options = {}) {
     const control = buildControl(options);
     if (!control) return undefined;
-    (resolveElement(options.parent) ?? document.body).append(control);
+    resolveParent(options.parent, "generateControl").append(control);
     return control;
 }
 
