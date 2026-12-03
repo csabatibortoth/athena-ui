@@ -4,7 +4,7 @@
 //Repository: https://github.com/csabatibortoth/athena-ui
 
 import { downloadFile, toCsv } from "../../core/csv.js";
-import { asHandle, resolveElement } from "../../core/dom.js";
+import { asHandle, resolveParent } from "../../core/dom.js";
 import { translate } from "../../core/i18n.js";
 import { animate, fadeIn, prefersReducedMotion } from "../../core/motion.js";
 import { clampWidth, expandedWindow } from "../../core/tableMath.js";
@@ -108,7 +108,7 @@ export function generateTable(options = {}) {
     const expanded = new Set();                        // rows with an open detail row
     const detailHeights = new Map();                   // row -> measured height of its detail (virtual tables)
     const colCount = () => columns.length + (selectable ? 1 : 0) + (rowActions ? 1 : 0) + (options.expandRow ? 1 : 0);
-    const host = resolveElement(parent) ?? document.body;
+    const host = resolveParent(parent, "generateTable");
     let rows = [...(options.rows ?? [])];
     let current = rows;                     // filtered and sorted rows
     const selected = new Set();

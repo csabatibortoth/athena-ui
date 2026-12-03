@@ -197,7 +197,7 @@ Everything is exported from `athena-ui.js`:
 | `generateDateTimeRange`, `toLocalInput`, `fromLocalInput` | See [Date and time range](#date-and-time-range) |
 | `generatePageHeader`, `generateFacts`, `generateEmptyState`, `generateLoading`, `copyToClipboard` | See [Page parts and formatting](#page-parts-and-formatting) |
 | `formatBytes`, `formatNumber`, `formatDuration`, `formatRelativeTime`, `formatDate` | Format helpers on top of `Intl`, in the current language |
-| `el`, `setContent`, `resolveElement`, `asHandle`, `createSafeBuilder` | See [Safe DOM building](#safe-dom-building) |
+| `el`, `setContent`, `resolveElement`, `resolveParent`, `asHandle`, `createSafeBuilder` | See [Safe DOM building](#safe-dom-building) and [Parents and handles](#parents-and-handles) |
 | `animate`, `flip`, `stagger`, `spring`, `tween`, `transition`, `viewTransition`, `setMotion`, `prefersReducedMotion`, `easings`, `generateSkeleton` | See [Motion](#motion-animations-and-transitions) |
 | `registerWidget`, `unregisterWidget`, `createWidgetGrid`, `createWidgetGallery`, `getWidgetTypes`, `getWidgetType`, `placeItem`, `compact`, `findFreeSpot`, `normalize` | See [Widgets](#widgets-a-dashboard-that-can-be-built) |
 | `createBoard`, `columnAt`, `indexAt`, `stepOf`, `focusStep`, `scrollSpeed` | See [Board](#board-columns-of-cards-that-are-moved) |
@@ -969,6 +969,9 @@ Both used to be projects of their own and are part of Athena UI since 1.3.0 (sam
 ### Parents and handles
 
 Every `parent` option takes an element, an id or a CSS selector (`"wrapper"`, `"#list"`, `".panel > ul"`; an id wins over a selector).
+Without a `parent` a component goes to the end of the page (`document.body`; a chart to `"wrapper"` when the layout has one). A `parent` that is
+given but not found does the same and is warned about once in the console (`Athena UI: the parent "..." of generateTable was not found ...`), so a
+typo in an id does not hide silently. `resolveParent(parent, what)` is that rule, exported for your own components.
 The components return the same kind of handle: `{ element, update(), destroy() }`, plus their own methods. `destroy()` removes the
 component. `update()` redraws it where that makes sense (`table.update({ rows })`, `chart.update({ series })`, `stat.update({ value })`,
 `progress.update({ value })`) and otherwise just returns the handle. `generateChart` still returns the SVG element, which also carries

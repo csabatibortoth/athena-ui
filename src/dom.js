@@ -3,4 +3,4 @@
 //LICENCE: MIT
 //Repository: https://github.com/csabatibortoth/athena-ui
 
-export { el, setContent, resolveElement, asHandle, createSafeBuilder } from "./libs/core/dom.js";
+export { el, setContent, resolveElement, resolveParent, asHandle, createSafeBuilder } from "./libs/core/dom.js";

@@ -6,7 +6,7 @@
 // Dependency free SVG charts: bar, line, area, sparkline, pie and donut. Colours come from the theme (--series-1 ... --series-8,
 // see the stylesheet), nothing is styled inline, so a strict Content-Security-Policy works.
 
-import { el, resolveElement, uid } from "../../core/dom.js";
+import { el, resolveElement, resolveParent, uid } from "../../core/dom.js";
 import { prefersReducedMotion } from "../../core/motion.js";
 import { getLocale, translate } from "../../core/i18n.js";
 
@@ -811,7 +811,7 @@ export function generateChart(options = {}) {
         dataTable: { get: () => state.current.table ?? null, configurable: true }
     });
 
-    const host = resolveElement(options.parent ?? "wrapper") ?? document.body;
+    const host = options.parent == null ? resolveElement("wrapper") ?? document.body : resolveParent(options.parent, "generateChart");
     if (options.responsive && host.clientWidth >= 120) state.used.width = Math.floor(host.clientWidth);
     const built = buildChart(state.used, hooks, { animate: firstDrawing });
     firstDrawing = false;

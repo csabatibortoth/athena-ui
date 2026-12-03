@@ -33,3 +33,28 @@ test("every public function is exported and global (classic build)", async () =>
         "createRichText", "generateWysiwyg", "createWysiwyg", "generateDropZone", "createDropZone", "sanitizeHtml", "setSession", "translate", "toCsv", "setTheme", "generateChangePasswordForm", "generateTable", "generateChart", "HTMLElementGenerator", "HTMLControlGenerator", "registerHungarianInputControls"];
     for (const name of names) assert(typeof A[name] === "function" && typeof globalThis[name] === "function", `${name} missing`);
 });
+
+test("a parent that was given but is not found: warned once, the component still appears (ATH-72)", () => {
+    const warnings = [];
+    const real = console.warn;
+    console.warn = (...args) => warnings.push(args.join(" "));
+    const made = [];
+    try {
+        made.push(A.generateTable({ parent: "no-such-parent-x", columns: [{ key: "a" }], rows: [{ a: 1 }] }));
+        made.push(A.generateTable({ parent: "no-such-parent-x", columns: [{ key: "a" }], rows: [{ a: 2 }] }));
+        equal(warnings.length, 1, "one warning for the same parent");
+        assert(warnings[0].includes('"no-such-parent-x"') && warnings[0].includes("generateTable") && warnings[0].includes("document.body"), warnings[0]);
+        const host = A.el("div", { attrs: { id: "real-parent-x" } });
+        document.body.append(host);
+        made.push(A.generateTable({ parent: "real-parent-x", columns: [{ key: "a" }], rows: [{ a: 3 }] }));
+        equal(warnings.length, 1, "a parent that is there: no warning");
+        made.push(A.generateChart({ type: "bar", labels: ["a"], series: [{ data: [1] }] }));
+        equal(warnings.length, 1, "no parent given: no warning");
+        equal(A.resolveParent(null), document.body);
+        host.remove();
+    } finally {
+        console.warn = real;
+        for (const item of made) (item?.element ?? item)?.remove?.();
+        document.querySelectorAll("body > .athena-table-wrapper, body > svg.athena-chart").forEach(node => node.remove());
+    }
+});
