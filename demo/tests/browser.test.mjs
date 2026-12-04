@@ -128,6 +128,44 @@ describe("what a person does", { skip }, () => {
         }
     });
 
+    test("touch screens (ATH-81): buttons, tabs, pagers, fields, sort headers, list entries and close buttons are at least 44 px; with a mouse they stay compact", { timeout: 240000 }, async () => {
+        // the controls of Athena; a box or a radio button counts by its label, the box of a table row is drawn 24 px (it has no label)
+        const controls = [".athena-button", ".tab", ".page-button", ".athena-table-pager button", ".rt-button", ".board-fold", ".code-block-copy", ".dialog-close", ".alert-close",
+            ".athena-menu .menu-control", ".sidebar-link", ".accordion-header", ".choice", ".theme-picker-option", ".dropdown-item", ".combobox-option", ".athena-table th.sortable",
+            "input:not([type=checkbox], [type=radio], [type=hidden]):not(.combobox-multiple .combobox-input)", "select", "textarea", ".combobox-multiple"].join(", ");
+        const small = `[...document.querySelectorAll(${JSON.stringify(controls)})].filter(node => { const box = node.getBoundingClientRect(); return box.width && (box.height < 44 || box.width < 44); })
+            .map(node => node.localName + "." + [...node.classList].join(".") + " " + Math.round(node.getBoundingClientRect().width) + "x" + Math.round(node.getBoundingClientRect().height))`;
+        const open = {
+            "/tables": "",
+            "/forms": `document.querySelector(".combobox:not(.combobox-multiple) .combobox-input").focus()`,
+            "/board": "",
+            "/code": "",
+            "/themes": "",
+            "/navigation": `document.querySelector(".dropdown-toggle").click()`,
+            "/dialogs": `[...document.querySelectorAll(".athena-button")].find(node => node.textContent === "Open small").click()`
+        };
+        for (const [route, action] of Object.entries(open)) {
+            await withPage(route, async page => {
+                await page.send("Emulation.setDeviceMetricsOverride", { width: 375, height: 800, deviceScaleFactor: 1, mobile: true });
+                await page.send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 5 });
+                await page.waitFor(`document.querySelector(".page-title") && document.querySelector(".athena-button")`, { timeout: 90000 });
+                await new Promise(resolve => setTimeout(resolve, 800));
+                assert.equal(await page.eval(`matchMedia("(pointer: coarse)").matches`), true, "a touch screen");
+                if (action) {
+                    await page.eval(action);
+                    await new Promise(resolve => setTimeout(resolve, 400));
+                }
+                assert.deepEqual(await page.eval(small), [], route);
+                assert.equal(await page.eval(`document.documentElement.scrollWidth - document.documentElement.clientWidth`), 0, `${route} scrolls sideways`);
+            });
+        }
+        await withPage("/dialogs", async page => {
+            await page.waitFor(`document.querySelector(".athena-button")`, { timeout: 90000 });
+            assert.equal(await page.eval(`matchMedia("(pointer: coarse)").matches`), false, "a mouse");
+            assert.ok(await page.eval(`document.querySelector(".athena-button").getBoundingClientRect().height`) < 44, "with a mouse a button keeps its compact size");
+        });
+    });
+
     test("code: a real click folds a block, the minimap scrolls, and a phone does not scroll sideways", { timeout: 240000 }, () => withPage("/code", async page => {
         await page.waitFor(`document.querySelector("#code-large .code-line.is-foldable")`, { timeout: 90000 });
         await page.eval(`document.getElementById("code-large").scrollIntoView({ block: "center", behavior: "instant" })`);

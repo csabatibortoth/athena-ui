@@ -4096,3 +4096,80 @@ a.stat-link {
         min-width: 44px;
     }
 }
+
+/* Touch screens: every control is at least 44 x 44 px (ATH-81) */
+
+/* A finger needs 44 x 44 px. Only on a touch screen (pointer: coarse): with a mouse the compact sizes stay (above the 24 px of WCAG 2.2,
+   2.5.8). Like every rule here it is in the layer athena, so an application's own rule wins; min-height and min-width also beat a height or
+   width that the application sets. */
+@media (pointer: coarse) {
+    .athena-button,
+    .tab,
+    .page-button,
+    .athena-table-pager button,
+    .rt-button,
+    .board-fold,
+    .code-block-copy,
+    .code-find-button,
+    .combobox-chips .chip-remove,
+    .dialog-close,
+    .alert-close {
+        min-width: 44px;
+        min-height: 44px;
+    }
+
+    .athena-menu .menu-control,
+    .sidebar-link,
+    .accordion-header,
+    .chart-data summary,
+    .choice,
+    .switch,
+    .theme-picker-option {
+        min-height: 44px;
+    }
+
+    /* the entries of a list: the whole row is the target, its text stays in the middle */
+    .dropdown-item,
+    .submenu-item,
+    .combobox-option {
+        display: flex;
+        align-items: center;
+        min-height: 44px;
+        box-sizing: border-box;
+    }
+
+    .athena-table th.sortable {
+        height: 44px;
+    }
+
+    /* fields: 44 px high, and at least 16 px text, under which iOS zooms in when a field gets the focus */
+    input:not([type="checkbox"], [type="radio"], [type="hidden"]),
+    select,
+    textarea {
+        box-sizing: border-box;
+        min-height: 44px;
+        font-size: max(16px, 1em);
+    }
+
+    /* in a multiple combobox the frame around the chips is the field: the text box inside it stays flat */
+    .combobox-multiple {
+        box-sizing: border-box;
+        min-height: 44px;
+    }
+
+    .combobox-multiple .combobox-input {
+        min-height: 38px;
+    }
+
+    /* a box or a radio button in a .choice label is ticked by the whole label; the box of a table row has no label, so it is drawn bigger */
+    .athena-table-select input {
+        width: 24px;
+        height: 24px;
+    }
+
+    /* a long label in the bottom tabs breaks inside its tab instead of running off the screen */
+    .athena-menu-responsive.is-tabs .menu-control,
+    .athena-menu-bottom-tabs .menu-control {
+        overflow-wrap: anywhere;
+    }
+}
