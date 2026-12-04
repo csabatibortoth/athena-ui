@@ -4095,6 +4095,231 @@ a.stat-link {
     }
 }
 
+/* Media player and sprites */
+
+/* generateMediaPlayer (athena-ui-js/media): the native element plays, these are its controls. Every control is 44 px (also with a mouse:
+   a media bar is used at a distance and in full screen). A narrow player (a container query, so it also works in a sidebar) puts the seek
+   slider on a row of its own. The video keeps its space before it loads: its ratio, or 16:9. */
+.athena-media {
+    container-type: inline-size;
+    display: flex;
+    flex-direction: column;
+    gap: var(--athena-space-2);
+    max-width: 100%;
+    margin: 0;
+    color: var(--athena-fg);
+}
+
+.athena-media-stage {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--athena-radius);
+    background: #000;
+    cursor: pointer;
+}
+
+.athena-media-video .athena-media-element {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: var(--athena-media-ratio, 16 / 9);
+    object-fit: contain;
+    background: #000;
+}
+
+/* a video that has not started shows a play sign in the middle: a sign, not a second button (the whole picture is the click target, the
+   play button of the bar is the one for the keyboard) */
+.athena-media-video:not(.is-started, .has-error) .athena-media-stage::before,
+.athena-media-video:not(.is-started, .has-error) .athena-media-stage::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    pointer-events: none;
+}
+
+.athena-media-video:not(.is-started, .has-error) .athena-media-stage::before {
+    width: 64px;
+    height: 64px;
+    translate: -50% -50%;
+    border-radius: 50%;
+    background: var(--athena-accent);
+    box-shadow: var(--athena-shadow);
+}
+
+.athena-media-video:not(.is-started, .has-error) .athena-media-stage::after {
+    width: 20px;
+    height: 24px;
+    translate: -35% -50%;
+    background: var(--athena-accent-fg);
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+
+.athena-media-spinner {
+    display: none;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 44px;
+    height: 44px;
+    translate: -50% -50%;
+    border-width: 5px;
+    pointer-events: none;
+}
+
+.athena-media.is-waiting .athena-media-spinner {
+    display: inline-block;
+}
+
+.athena-media-error {
+    margin: 0;
+    padding: var(--athena-space-2) var(--athena-space-3);
+    border-radius: var(--athena-radius);
+    background: var(--athena-danger);
+    color: var(--athena-danger-fg, #fff);
+}
+
+.athena-media-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--athena-space-1) var(--athena-space-2);
+    padding: var(--athena-space-1) var(--athena-space-2);
+    border: var(--athena-border-width) solid var(--athena-line);
+    border-radius: var(--athena-radius);
+    background: var(--athena-surface);
+}
+
+.athena-media-button {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--athena-radius-control, var(--athena-radius));
+    background: transparent;
+    color: var(--athena-fg);
+    cursor: pointer;
+}
+
+.athena-media-button:hover {
+    background: var(--athena-hover);
+}
+
+.athena-media-button[aria-pressed="true"] {
+    background: var(--athena-accent);
+    color: var(--athena-accent-fg);
+}
+
+.athena-media-button:focus-visible,
+.athena-media-seek:focus-visible,
+.athena-media-volume:focus-visible,
+.athena-media-select:focus-visible {
+    outline: var(--athena-focus-width) solid var(--athena-focus);
+    outline-offset: 2px;
+}
+
+.athena-media-icon {
+    width: 24px;
+    height: 24px;
+    fill: currentColor;
+}
+
+.athena-media-seek,
+.athena-media-volume {
+    height: 44px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    accent-color: var(--athena-accent);
+    cursor: pointer;
+}
+
+.athena-media-seek {
+    flex: 1 1 160px;
+    min-width: 120px;
+}
+
+.athena-media-volume {
+    flex: 0 1 96px;
+    min-width: 64px;
+}
+
+.athena-media-time {
+    white-space: nowrap;
+    font-size: 0.9em;
+    font-variant-numeric: tabular-nums;
+}
+
+.athena-media-select {
+    min-height: 44px;
+    padding: 0 var(--athena-space-2);
+}
+
+.athena-media-captions {
+    display: inline-flex;
+}
+
+.athena-media-captions[hidden] {
+    display: none;
+}
+
+.athena-media-caption {
+    color: var(--athena-muted);
+    font-size: 0.9em;
+}
+
+@container (max-width: 480px) {
+    .athena-media-seek {
+        order: -1;
+        flex-basis: 100%;
+    }
+
+    .athena-media-time {
+        margin-right: auto;
+    }
+}
+
+/* full screen: the picture takes the screen,
+   the bar stays under it */
+.athena-media:fullscreen {
+    justify-content: center;
+    padding: var(--athena-space-2);
+    background: #000;
+}
+
+.athena-media:fullscreen .athena-media-stage {
+    flex: 1;
+    min-height: 0;
+}
+
+.athena-media:fullscreen .athena-media-element {
+    height: 100%;
+    aspect-ratio: auto;
+}
+
+/* spriteAnimation (athena-ui-js/motion): one frame of a sheet fills the element at any size (the background is sized in percent of the
+   element); the frame shown is --athena-sprite-x / -y, and an animation moves background-position. A width in your CSS scales it. */
+.athena-sprite {
+    display: inline-block;
+    width: var(--athena-sprite-width);
+    max-width: 100%;
+    aspect-ratio: var(--athena-sprite-ratio);
+    vertical-align: middle;
+    background-image: var(--athena-sprite-image);
+    background-repeat: no-repeat;
+    background-size: calc(var(--athena-sprite-columns) * 100%) calc(var(--athena-sprite-rows) * 100%);
+    background-position: var(--athena-sprite-x, 0%) var(--athena-sprite-y, 0%);
+}
+
+.athena-sprite-pixelated {
+    image-rendering: pixelated;
+}
+
 /* Touch screens: every control is at least 44 x 44 px (ATH-81) */
 
 /* A finger needs 44 x 44 px. Only on a touch screen (pointer: coarse): with a mouse the compact sizes stay (above the 24 px of WCAG 2.2,

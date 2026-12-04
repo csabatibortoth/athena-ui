@@ -20,7 +20,7 @@ import { fileURLToPath } from "node:url";
 import { chromePath, launch, until } from "../cdp.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
-const TYPES = { ".js": "text/javascript", ".mjs": "text/javascript", ".html": "text/html", ".css": "text/css", ".json": "application/json" };
+const TYPES = { ".js": "text/javascript", ".mjs": "text/javascript", ".html": "text/html", ".css": "text/css", ".json": "application/json", ".wav": "audio/wav", ".vtt": "text/vtt", ".png": "image/png" };
 const sanitizerResourceRequests = new Map();
 const sanitizerRunId = `${Date.now()}-${Math.random().toString(16).slice(2)}`;
 const sanitizerProbePrefix = "/__sanitizer_resource_probe/";
@@ -67,8 +67,20 @@ const server = createServer((request, response) => {
     if (extname(file) === ".html") {
         const policy = pathname.startsWith("/tests/browser/sanitizer-resource-")
             ? sanitizerResourcePolicy
-            : "default-src 'none'; script-src 'self' https://code.jquery.com; style-src 'self'; img-src 'self' data:; frame-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'";
+            : "default-src 'none'; script-src 'self' https://code.jquery.com; style-src 'self'; img-src 'self' data:; media-src 'self'; frame-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'";
         response.setHeader("Content-Security-Policy", policy);
+    }
+    // Media are sought with Range requests (a server that does not answer them makes the media not seekable)
+    const range = /^bytes=(\d+)-(\d*)$/.exec(request.headers.range ?? "");
+    response.setHeader("Accept-Ranges", "bytes");
+    if (range) {
+        const body = readFileSync(file);
+        const start = Number(range[1]);
+        const end = Math.min(range[2] ? Number(range[2]) : body.length - 1, body.length - 1);
+        response.statusCode = 206;
+        response.setHeader("Content-Range", `bytes ${start}-${end}/${body.length}`);
+        response.end(body.subarray(start, end + 1));
+        return;
     }
     response.end(readFileSync(file));
 });

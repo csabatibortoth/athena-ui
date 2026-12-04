@@ -38,6 +38,23 @@ describe("static files and headers", () => {
         assert.match(csp, /script-src 'self'/);
         assert.match(csp, /style-src 'self'/);
         assert.doesNotMatch(csp, /unsafe-inline|unsafe-eval/);
+        assert.match(csp, /media-src 'self'/, "the Media page plays its own files, nothing from elsewhere");
+    });
+
+    test("a video is served in ranges, so it can be sought (ATH-50)", async () => {
+        const whole = await get("/media/athena-demo.webm");
+        assert.equal(whole.status, 200);
+        assert.equal(whole.headers.get("content-type"), "video/webm");
+        assert.equal(whole.headers.get("accept-ranges"), "bytes");
+        const size = Number(whole.headers.get("content-length"));
+        const part = await get("/media/athena-demo.webm", { headers: { Range: "bytes=10-19" } });
+        assert.equal(part.status, 206);
+        assert.equal(part.headers.get("content-range"), `bytes 10-19/${size}`);
+        assert.equal((await part.arrayBuffer()).byteLength, 10);
+        const tail = await get("/media/athena-demo.webm", { headers: { Range: "bytes=-5" } });
+        assert.equal(tail.headers.get("content-range"), `bytes ${size - 5}-${size - 1}/${size}`);
+        assert.equal((await get("/media/athena-demo.webm", { headers: { Range: `bytes=${size}-` } })).status, 416, "a range past the end");
+        assert.match((await get("/media/athena-demo.en.vtt")).headers.get("content-type"), /text\/vtt/);
     });
 
     test("types, compression, caching and conditional requests", async () => {

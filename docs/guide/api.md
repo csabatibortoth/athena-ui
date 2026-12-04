@@ -37,6 +37,8 @@ Everything is exported from `athena-ui.js`:
 | `createBoard`, `columnAt`, `indexAt`, `stepOf`, `focusStep`, `scrollSpeed` | See [Board](widgets-and-board.md#board-columns-of-cards-that-are-moved) |
 | `highlightCode`, `generateCodeBlock`, `createCodeEditor`, `createDiffView`, `registerLanguage`, `tokenize`, `diffLines` | See [Code](code.md#code-highlighting-an-editor-and-a-diff) |
 | `generateJsonTree`, `parseJson`, `pathOf`, `valueText` | See [JSON tree](components.md#json-tree) |
+| `timeline`, `timelinePosition`, `spriteAnimation`, `spriteFrames`, `spriteFramePosition` (only `athena-ui-js/motion`) | See [Timelines](motion.md#timelines) and [Sprite animation](motion.md#sprite-animation) |
+| `generateMediaPlayer`, `formatMediaTime` (only `athena-ui-js/media`) | See [Media](media.md#a-video-and-audio-player) |
 | `generateCard`, `generateSection`, `generateGrid`, `generateBadge`, `generateAvatar`, `generateStat`, `generateLink`, `generateTooltip` | See [Components](components.md#components) |
 | `generateAutocomplete`, `generateMultiSelect`, `generateFileUpload`, `generateDropZone`, `generateStepper`, `generateDateRange`, `generateRichText`, `generateWysiwyg` | See [Inputs](forms-and-inputs.md#inputs) |
 | `sanitizeHtml(html)`, `htmlToText(html)`, `isSafeUrl(url)` | The allow-list sanitizer behind the rich text editor |

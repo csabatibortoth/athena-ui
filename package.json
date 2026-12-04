@@ -111,6 +111,10 @@
       "types": "./types/json-tree.d.ts",
       "default": "./src/json-tree.js"
     },
+    "./media": {
+      "types": "./types/media.d.ts",
+      "default": "./src/media.js"
+    },
     "./code": {
       "types": "./types/code.d.ts",
       "default": "./src/code.js"

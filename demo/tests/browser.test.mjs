@@ -44,7 +44,7 @@ const title = page => page.eval(`document.querySelector(".page-title")?.textCont
 
 describe("every page draws, without a single error, under the strict policy", { skip }, () => {
     const pages = [
-        ["/", "Athena UI"], ["/tables", "Tables"], ["/charts", "Charts"], ["/widgets", "Widgets"], ["/board", "Board"], ["/code", "Code"], ["/motion", "Motion"], ["/forms", "Forms"], ["/dialogs", "Dialogs and feedback"], ["/navigation", "Navigation"],
+        ["/", "Athena UI"], ["/tables", "Tables"], ["/charts", "Charts"], ["/widgets", "Widgets"], ["/board", "Board"], ["/code", "Code"], ["/motion", "Motion"], ["/media", "Media"], ["/forms", "Forms"], ["/dialogs", "Dialogs and feedback"], ["/navigation", "Navigation"],
         ["/themes", "Themes, modes and tokens"], ["/about", "About this demo"], ["/account", "Account"],
         ["/admin", "Account"],                  // not signed in: the router sends the visitor to the sign in page
         ["/nowhere", "Page not found"]
@@ -60,7 +60,7 @@ describe("every page draws, without a single error, under the strict policy", { 
 });
 
 describe("no page scrolls sideways", { skip }, () => {
-    const routes = ["/", "/tables", "/charts", "/forms", "/dialogs", "/navigation", "/widgets", "/board", "/code", "/motion", "/themes", "/about", "/account"];
+    const routes = ["/", "/tables", "/charts", "/forms", "/dialogs", "/navigation", "/widgets", "/board", "/code", "/motion", "/media", "/themes", "/about", "/account"];
     // the last run has a wide font: how wide text is differs from machine to machine, and a page must not depend on it
     for (const [width, font] of [[320, ""], [375, ""], [768, ""], [1440, ""], [320, "monospace"]]) {
         test(`at ${width} px${font ? ` with a ${font} font` : ""}`, { timeout: 240000 }, async () => {
@@ -586,6 +586,48 @@ describe("what a person does", { skip }, () => {
         await page.eval(`location.hash = "#/about"`);
         await page.waitFor(`document.querySelector(".page-title")?.textContent === "About this demo"`);
         assert.equal(await page.eval("window.__transitions"), count, "reduced: no view transition");
+    }));
+
+    test("motion: the timeline is drawn where its slider is, and a sprite plays a state when asked (ATH-15)", { timeout: 240000 }, () => withPage("/motion", async page => {
+        await page.waitFor(`document.querySelector(".page-title")?.textContent === "Motion"`, { timeout: 90000 });
+        const opacity = index => page.eval(`Number(getComputedStyle(document.querySelectorAll(".motion-piece")[${index}]).opacity)`);
+        assert.equal(await opacity(2), 1, "the page opens at the end: every piece is in");
+        await page.eval(`(() => { const s = document.getElementById("motion-scrub"); s.value = "0"; s.dispatchEvent(new Event("input", { bubbles: true })); })()`);
+        assert.equal(await opacity(2), 0, "at the start the third piece waits for its turn (fill both)");
+        assert.equal(await opacity(0), 0, "and the first starts hidden");
+        // reduced motion (the tests run like that): Play jumps to the end at once, the slider follows
+        await page.eval(`[...document.querySelectorAll("button")].filter(button => button.textContent.trim() === "Play")[1].click()`);
+        await page.waitFor(`document.getElementById("motion-scrub").value === "1000"`, { timeout: 5000 });
+        // the sprites: named images, the size of three frames; under reduced motion a state shows its still frame and nothing moves
+        assert.equal(await page.eval(`document.getElementById("motion-sprite-ball").getAttribute("aria-label")`), "A bouncing ball");
+        assert.equal(await page.eval(`getComputedStyle(document.getElementById("motion-sprite-ball")).height`), "96px");
+        await page.eval(`[...document.querySelectorAll("button")].find(button => button.textContent.trim() === "Bounce").click()`);
+        assert.equal(await page.eval(`document.getElementById("motion-sprite-ball").getAnimations().length`), 0, "reduced motion: the ball stands still");
+        // with motion on it moves
+        await page.eval(`document.documentElement.dataset.motion = "full"`);
+        await page.eval(`[...document.querySelectorAll("button")].find(button => button.textContent.trim() === "Bounce").click()`);
+        await page.waitFor(`document.getElementById("motion-sprite-ball").getAnimations().length === 1`, { timeout: 5000 });
+        await page.eval(`document.documentElement.dataset.motion = "reduce"`);
+    }));
+
+    test("media: the video loads its length and captions, the keyboard works it, the audio player has no picture (ATH-50)", { timeout: 240000 }, () => withPage("/media", async page => {
+        await page.waitFor(`document.querySelector(".page-title")?.textContent === "Media"`, { timeout: 90000 });
+        await page.waitFor(`!document.querySelector("#media-video .athena-media-seek").disabled`, { timeout: 30000 });
+        assert.equal(await page.eval(`Math.round(document.querySelector("#media-video video").duration)`), 6, "the length of the video (written by make-media.mjs)");
+        assert.equal(await page.eval(`document.querySelector("#media-video .athena-media-time").textContent`), "0:00 / 0:06");
+        assert.equal(await page.eval(`[...document.querySelector("#media-video video").textTracks].map(track => track.mode).join()`), "showing,disabled", "English captions");
+        assert.ok(await page.eval(`!document.querySelector("#media-video video").hasAttribute("autoplay") && document.querySelector("#media-video video").paused`), "it does not start by itself");
+        // keys: C turns the captions off, L skips, M mutes
+        await page.eval(`document.querySelector("#media-video .athena-media-button").focus()`);
+        await page.press("c", "KeyC", 67);
+        await page.waitFor(`document.querySelector("#media-video .athena-media-captions select").value === "-1"`, { timeout: 5000 });
+        await page.press("l", "KeyL", 76);
+        await page.waitFor(`document.querySelector("#media-video video").currentTime > 5.5`, { timeout: 5000 });
+        await page.press("m", "KeyM", 77);
+        await page.waitFor(`document.querySelector("#media-video video").muted`, { timeout: 5000 });
+        assert.equal(await page.eval(`document.querySelector("#media-audio audio") !== null && !document.querySelector("#media-audio .athena-media-stage")`), true, "audio: no picture");
+        await page.waitFor(`!document.querySelector("#media-audio .athena-media-seek").disabled`, { timeout: 30000 });
+        assert.equal(await page.eval(`document.querySelector("#media-audio .athena-media-time").textContent`), "0:00 / 0:02");
     }));
 
     test("board: a real drag moves a card, the keyboard moves one, a refused move goes back, a column folds, and the other cards keep the focus when one is added", { timeout: 240000 }, () => withPage("/board", async page => {

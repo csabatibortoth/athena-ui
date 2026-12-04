@@ -17,6 +17,7 @@ const PARTS = [
     "10-session-forms-i18n-theme.js",
     "11-board.js",
     "12-ath-60-69.js",
+    "13-timeline-sprite-media.js",
 ];
 for (const part of PARTS) {
     try {
