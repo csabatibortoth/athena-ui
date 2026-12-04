@@ -3678,8 +3678,6 @@ dialog.dialog[open]::backdrop {
 }
 .athena-jt-hit { background: var(--athena-accent); color: var(--athena-accent-fg); border-radius: 2px; }
 
-}
-
 /* ---- ATH-60..69: tones, chips, toolbar, split, copy and secret rows, a collapsible sidebar, a scrolling table, an HTML chart legend ---- */
 
 /* Badge tones: eight colour pairs the application gives its own meaning (the text says it, not the colour) */
