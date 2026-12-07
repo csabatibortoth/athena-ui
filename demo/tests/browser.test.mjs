@@ -128,6 +128,25 @@ describe("what a person does", { skip }, () => {
         }
     });
 
+    test("touch screens (ATH-83): an application's own class rule wins over the 44 px field", { timeout: 240000 }, async () => {
+        await withPage("/forms", async page => {
+            await page.send("Emulation.setDeviceMetricsOverride", { width: 375, height: 800, deviceScaleFactor: 1, mobile: true });
+            await page.send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 5 });
+            await page.waitFor(`document.querySelector("input[type=text], input:not([type])")`, { timeout: 90000 });
+            const sizes = await page.eval(`(() => {
+                const input = document.querySelector("input[type=text], input:not([type])");
+                const size = () => [getComputedStyle(input).minHeight, getComputedStyle(input).fontSize];
+                const before = size();
+                const sheet = new CSSStyleSheet();
+                sheet.replaceSync(".app-compact { min-height: 20px; font-size: 12px }");
+                document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
+                input.classList.add("app-compact");
+                return { before, after: size() };
+            })()`);
+            assert.deepEqual(sizes, { before: ["44px", "16px"], after: ["20px", "12px"] });
+        });
+    });
+
     test("touch screens (ATH-81): buttons, tabs, pagers, fields, sort headers, list entries and close buttons are at least 44 px; with a mouse they stay compact", { timeout: 240000 }, async () => {
         // the controls of Athena; a box or a radio button counts by its label, the box of a table row is drawn 24 px (it has no label)
         const controls = [".athena-button", ".tab", ".page-button", ".athena-table-pager button", ".rt-button", ".board-fold", ".code-block-copy", ".dialog-close", ".alert-close",
