@@ -341,6 +341,8 @@ export async function viewTransition(update) {
         done = true;
     };
     const transition = document.startViewTransition(run);
+    // skipped (a newer one, a hidden page): fine
+    transition.ready?.catch(() => {});
     // A page that is not drawn (a hidden tab) never calls the update of a view transition: after a moment it is run here, so the page does not stay as it was
     const guard = setTimeout(run, 400);
     const later = ms => new Promise(resolve => setTimeout(resolve, ms));
