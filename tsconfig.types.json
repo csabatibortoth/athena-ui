@@ -14,6 +14,6 @@
     "skipLibCheck": true,
     "noEmitOnError": false
   },
-  "include": ["src/*.js", "src/libs/**/*.js"],
+  "include": ["src/*.js", "src/libs/**/*.js", "src/locales/*.js"],
   "exclude": ["src/example.js", "src/libs/hephaestus/HTMLElementGenerator", "src/libs/hephaestus/HTMLControlGenerator"]
 }

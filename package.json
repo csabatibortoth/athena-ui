@@ -116,6 +116,10 @@
       "types": "./types/media.d.ts",
       "default": "./src/media.js"
     },
+    "./locales/*": {
+      "types": "./types/locales/*.d.ts",
+      "default": "./src/locales/*.js"
+    },
     "./wizard": {
       "types": "./types/wizard.d.ts",
       "default": "./src/wizard.js"
