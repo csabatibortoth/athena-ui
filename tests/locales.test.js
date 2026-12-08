@@ -55,11 +55,24 @@ describe("the language files", () => {
                 for (const [category, form] of Object.entries(text)) {
                     assert.ok(form.trim(), `${key}.${category} is empty`);
                     const found = names(form);
-                    // a "zero" that says it in words ("No cards") needs no number, as in English
-                    if (category === "zero" && en[key].zero && !found) continue;
+                    // the empty state says it in words ("No cards") and needs no number
+                    if (en[key]["0"] && (category === "0" || category === "zero") && !found) continue;
                     assert.equal(found, names(en[key].other), `${key}.${category}: placeholders`);
                 }
             }
         });
     }
+
+    test("the empty board says it in words, 1 and 2 are counted, in every language", async () => {
+        const { addMessages, setLocale, translate, getLocale } = await import(new URL("libs/core/i18n.js", src));
+        const before = getLocale();
+        for (const code of ["en", "hu", ...files.map(file => file.slice(0, -3))]) {
+            if (!["en", "hu"].includes(code)) addMessages(code, (await import(new URL(`locales/${code}.js`, src))).default);
+            setLocale(code);
+            const [none, one, two] = [0, 1, 2].map(count => translate("board.count", { count }));
+            assert.ok(!/[0-9{}]/.test(none), `${code}: 0 gives "${none}"`);
+            for (const text of [one, two]) assert.ok(!/[{}]/.test(text) && text !== none, `${code}: "${text}"`);
+        }
+        setLocale(before);
+    });
 });

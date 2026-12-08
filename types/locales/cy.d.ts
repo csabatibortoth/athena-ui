@@ -16,6 +16,7 @@ declare const _default: {
     "board.hint": string;
     "board.empty": string;
     "board.count": {
+        "0": string;
         zero: string;
         one: string;
         two: string;
