@@ -1,0 +1,47 @@
+name: Publish to npm
+
+# A version tag (like 2.16.0) that arrives through the push mirror publishes that commit, after the tests.
+# No npm token is stored: npm "trusted publishing" (OIDC). One time set up, on npmjs.com > athena-ui-js > Settings > Trusted publisher:
+# GitHub Actions, this repository, workflow "npm-publish.yml", environment "npm". A required reviewer on the GitHub
+# environment "npm" makes every publish wait for a click.
+on:
+  push:
+    tags: ["[0-9]+.[0-9]+.[0-9]+"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: npm-publish
+  cancel-in-progress: false
+
+jobs:
+  test:
+    name: Tests
+    uses: ./.github/workflows/ci.yml
+
+  publish:
+    name: Publish
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+
+      - name: The tag is the version of package.json and is on master
+        run: |
+          test "$GITHUB_REF_NAME" = "$(node -p 'require("./package.json").version')"
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/master
+
+      - run: npm publish
