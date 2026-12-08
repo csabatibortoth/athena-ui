@@ -1,0 +1,135 @@
+/* The Olympus theme of the demo: marble and terracotta by day, black-figure pottery by night. The Greek key under the header, a colonnade
+   above the footer, and for every page an emblem of a god. Every picture is an SVG file in media/olympus, drawn for this demo; no fonts or
+   pictures from elsewhere. Only this theme: every rule starts with it. */
+
+[data-theme="olympus"] {
+    --athena-radius: 3px;
+    --athena-radius-control: 2px;
+    --athena-font-heading: "Optima", "Palatino Linotype", "Book Antiqua", Palatino, "TeX Gyre Pagella", Georgia, serif;
+}
+
+[data-theme="olympus"][data-mode="light"] {
+    color-scheme: light;
+    --athena-bg: #efece6;
+    --athena-fg: #23252b;
+    --athena-muted: #57544e;
+    --athena-border: #8d877c;
+    --athena-line: #d8d3c9;
+    --athena-field-border: #7d776d;
+    --athena-surface: #fbfaf6;
+    --athena-surface-alt: #f4f1ea;
+    --athena-hover: #e8e2d6;
+    --athena-overlay: rgb(35 30 25 / 45%);
+    --athena-accent: #9a3b1c;
+    --athena-accent-fg: #fff;
+    --athena-focus: #14587a;
+    --athena-danger: #a31f2d;
+    --athena-success: #2f6330;
+    --athena-warning: #7a4e00;
+    --athena-info: #14587a;
+    --athena-info-fg: #fff; --athena-success-fg: #fff; --athena-warning-fg: #fff; --athena-danger-fg: #fff;
+    --series-1: #9a3b1c; --series-2: #14587a; --series-3: #3d6b35; --series-4: #6b4a7a;
+    --series-5: #23252b; --series-6: #7a4e00; --series-7: #a31f2d; --series-8: #57707a;
+    --olympus-meander: url("media/olympus/meander-light.svg");
+    --olympus-colonnade: url("media/olympus/colonnade-light.svg");
+}
+
+[data-theme="olympus"][data-mode="dark"] {
+    color-scheme: dark;
+    --athena-bg: #131110;
+    --athena-fg: #f0e5d8;
+    --athena-muted: #b7a99b;
+    --athena-border: #8a7566;
+    --athena-line: #3a312b;
+    --athena-field-border: #8f7b6c;
+    --athena-surface: #1d1917;
+    --athena-surface-alt: #181412;
+    --athena-hover: #2b2320;
+    --athena-overlay: rgb(0 0 0 / 70%);
+    --athena-accent: #e08a5a;
+    --athena-accent-fg: #1a0e08;
+    --athena-focus: #8cc6dd;
+    --athena-danger: #ff8f8f;
+    --athena-success: #96c98a;
+    --athena-warning: #e6b866;
+    --athena-info: #8cc6dd;
+    --athena-info-fg: #000; --athena-success-fg: #000; --athena-warning-fg: #000; --athena-danger-fg: #000;
+    --series-1: #e08a5a; --series-2: #8cc6dd; --series-3: #96c98a; --series-4: #c7a3d6;
+    --series-5: #f0e5d8; --series-6: #e6b866; --series-7: #ff8f8f; --series-8: #9fb4c0;
+    --olympus-meander: url("media/olympus/meander-dark.svg");
+    --olympus-colonnade: url("media/olympus/colonnade-dark.svg");
+}
+
+html[data-theme="olympus"] :is(.page-title, .demo-block > h2, .demo-brand) { font-family: var(--athena-font-heading); font-variant-caps: small-caps; letter-spacing: 0.05em; }
+
+html[data-theme="olympus"] #header { padding-bottom: 20px; background: var(--olympus-meander) left bottom / auto 18px repeat-x var(--athena-surface); }
+html[data-theme="olympus"] .demo-footer { padding-top: 84px; border-top: 0; background: var(--olympus-colonnade) center top / auto 70px repeat-x; }
+
+/* the bar of the menu stays on one line from 1280 pixels, as in Studio: no icons, and a smaller type on laptops */
+html[data-theme="olympus"] #header { flex-wrap: nowrap; gap: 8px; }
+html[data-theme="olympus"] #header .athena-menu { min-width: 0; }
+html[data-theme="olympus"] .demo-brand { white-space: nowrap; }
+@media (min-width: 701px) {
+    html[data-theme="olympus"] #header .athena-menu:not(.is-tabs) .menu-icon { display: none; }
+    html[data-theme="olympus"] #header .athena-menu:not(.is-tabs) .menu-control { padding-inline: clamp(5px, 0.45vw, 9px); font-size: clamp(0.875rem, 1vw, 1rem); }
+}
+
+/* the emblem of the god of the page, and a line about it: decoration, not read aloud */
+html[data-theme="olympus"] .page-title::before {
+    content: "";
+    display: inline-block;
+    width: 1.5em;
+    height: 1.5em;
+    margin-right: 0.4em;
+    vertical-align: -0.4em;
+    background: var(--athena-accent);
+    -webkit-mask: var(--olympus-emblem, url("media/olympus/column.svg")) center / contain no-repeat;
+    mask: var(--olympus-emblem, url("media/olympus/column.svg")) center / contain no-repeat;
+}
+html[data-theme="olympus"] .page-title::after {
+    display: block;
+    margin-top: 4px;
+    color: var(--athena-muted);
+    font-size: 0.9rem;
+    font-style: italic;
+    font-variant-caps: normal;
+    font-weight: 400;
+    letter-spacing: normal;
+}
+@media (forced-colors: active) {
+    html[data-theme="olympus"] .page-title::before { background: CanvasText; }
+}
+
+/* app.js puts the page on <html> */
+html[data-theme="olympus"][data-page="home"] { --olympus-emblem: url("media/olympus/helmet.svg"); }
+html[data-theme="olympus"][data-page="home"] .page-title::after { content: "Athena, who sprang armed from the head of Zeus"; content: "Athena, who sprang armed from the head of Zeus" / ""; }
+html[data-theme="olympus"][data-page="tables"] { --olympus-emblem: url("media/olympus/column.svg"); }
+html[data-theme="olympus"][data-page="tables"] .page-title::after { content: "Every row in its place, like the columns of a temple"; content: "Every row in its place, like the columns of a temple" / ""; }
+html[data-theme="olympus"][data-page="charts"] { --olympus-emblem: url("media/olympus/owl.svg"); }
+html[data-theme="olympus"][data-page="charts"] .page-title::after { content: "The owl of Athena sees what others miss"; content: "The owl of Athena sees what others miss" / ""; }
+html[data-theme="olympus"][data-page="forms"] { --olympus-emblem: url("media/olympus/amphora.svg"); }
+html[data-theme="olympus"][data-page="forms"] .page-title::after { content: "What is poured in is kept"; content: "What is poured in is kept" / ""; }
+html[data-theme="olympus"][data-page="wizard"] { --olympus-emblem: url("media/olympus/wing.svg"); }
+html[data-theme="olympus"][data-page="wizard"] .page-title::after { content: "Hermes guides the traveller step by step"; content: "Hermes guides the traveller step by step" / ""; }
+html[data-theme="olympus"][data-page="dialogs"] { --olympus-emblem: url("media/olympus/lyre.svg"); }
+html[data-theme="olympus"][data-page="dialogs"] .page-title::after { content: "The Muses speak"; content: "The Muses speak" / ""; }
+html[data-theme="olympus"][data-page="navigation"] { --olympus-emblem: url("media/olympus/wing.svg"); }
+html[data-theme="olympus"][data-page="navigation"] .page-title::after { content: "Hermes knows every road"; content: "Hermes knows every road" / ""; }
+html[data-theme="olympus"][data-page="widgets"] { --olympus-emblem: url("media/olympus/bolt.svg"); }
+html[data-theme="olympus"][data-page="widgets"] .page-title::after { content: "Forged for Zeus by Hephaestus"; content: "Forged for Zeus by Hephaestus" / ""; }
+html[data-theme="olympus"][data-page="board"] { --olympus-emblem: url("media/olympus/laurel.svg"); }
+html[data-theme="olympus"][data-page="board"] .page-title::after { content: "The labours, one at a time"; content: "The labours, one at a time" / ""; }
+html[data-theme="olympus"][data-page="code"] { --olympus-emblem: url("media/olympus/bolt.svg"); }
+html[data-theme="olympus"][data-page="code"] .page-title::after { content: "From the forge of Hephaestus"; content: "From the forge of Hephaestus" / ""; }
+html[data-theme="olympus"][data-page="motion"] { --olympus-emblem: url("media/olympus/trident.svg"); }
+html[data-theme="olympus"][data-page="motion"] .page-title::after { content: "Poseidon sets the sea in motion"; content: "Poseidon sets the sea in motion" / ""; }
+html[data-theme="olympus"][data-page="media"] { --olympus-emblem: url("media/olympus/lyre.svg"); }
+html[data-theme="olympus"][data-page="media"] .page-title::after { content: "Apollo plays"; content: "Apollo plays" / ""; }
+html[data-theme="olympus"][data-page="themes"] { --olympus-emblem: url("media/olympus/amphora.svg"); }
+html[data-theme="olympus"][data-page="themes"] .page-title::after { content: "Painted in clay and marble"; content: "Painted in clay and marble" / ""; }
+html[data-theme="olympus"][data-page="about"] { --olympus-emblem: url("media/olympus/owl.svg"); }
+html[data-theme="olympus"][data-page="about"] .page-title::after { content: "Wisdom begins with the question"; content: "Wisdom begins with the question" / ""; }
+html[data-theme="olympus"][data-page="account"] { --olympus-emblem: url("media/olympus/laurel.svg"); }
+html[data-theme="olympus"][data-page="account"] .page-title::after { content: "Each citizen by name"; content: "Each citizen by name" / ""; }
+html[data-theme="olympus"][data-page="admin"] { --olympus-emblem: url("media/olympus/helmet.svg"); }
+html[data-theme="olympus"][data-page="admin"] .page-title::after { content: "The council of the city"; content: "The council of the city" / ""; }

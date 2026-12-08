@@ -41,6 +41,7 @@ export function showDialog(options = {}) {
         inner.append(body, footer);
 
         let closing = false;
+        let closed = false;
         const close = async value => {
             if (closing) return;
             closing = true;
@@ -48,6 +49,7 @@ export function showDialog(options = {}) {
                 closing = false;
                 return;
             }
+            closed = true;
             if (dialog.open) dialog.close();
             resolve(value);
             removeAfterTransition(dialog);      // it fades out first (at once under reduced motion)
@@ -56,6 +58,21 @@ export function showDialog(options = {}) {
         // Esc: the browser asks (cancel); a dialog that cannot be dismissed stays, and beforeClose can still say no
         dialog.addEventListener("cancel", event => {
             event.preventDefault();
+            if (dismissible) close(null);
+        });
+        // The browser does not always ask: a second Escape (Chromium) closes a dialog although "cancel" was prevented. So a dialog that
+        // may refuse takes the key itself (an open popover inside it keeps its own Escape) ...
+        const mayRefuse = !dismissible || Boolean(options.beforeClose);
+        dialog.addEventListener("keydown", event => {
+            if (!mayRefuse || event.key !== "Escape" || event.defaultPrevented || event.isComposing) return;
+            if (dialog.querySelector("[popover]") && dialog.querySelector(":popover-open")) return;
+            event.preventDefault();
+            if (dismissible) close(null);
+        });
+        // ... and one that was closed all the same (the back gesture of a phone) is opened again and asked; an ordinary one is dismissed
+        dialog.addEventListener("close", () => {
+            if (closed || dialog.open || !dialog.isConnected) return;
+            if (mayRefuse) dialog.showModal();
             if (dismissible) close(null);
         });
         if (dismissible) {

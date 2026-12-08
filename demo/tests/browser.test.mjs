@@ -813,3 +813,46 @@ describe("what a person does", { skip }, () => {
         await page.waitFor(`document.querySelector("[data-id=reports]").getAttribute("aria-expanded") === "false"`);
     }));
 });
+
+// Chromium closes a <dialog> on a second Escape although "cancel" was prevented: only real key presses show it (ATH-89)
+describe("dialogs that refuse to close stay open after repeated Escape presses", { skip }, () => {
+    const cases = {
+        "dismissible: false": "{ dismissible: false }",
+        "beforeClose says no": "{ beforeClose: value => value === 'yes' }",
+        "beforeClose is still deciding": "{ beforeClose: () => new Promise(resolve => { window.__decide = resolve; }) }"
+    };
+    for (const [name, options] of Object.entries(cases)) {
+        test(name, { timeout: 240000 }, () => withPage("/dialogs", async page => {
+            await page.eval(`import("/athena/dialog.js").then(({ showDialog }) => { window.__result = "open"; window.__dialog = showDialog({ title: "Stay", content: "x", ...${options} }); window.__dialog.then(value => { window.__result = value; }); })`);
+            const isOpen = () => page.eval(`window.__dialog.element.matches(":modal")`);
+            for (let press = 1; press <= 4; press++) {
+                await page.press("Escape", "Escape", 27);
+                await new Promise(done => setTimeout(done, 150));
+                assert.equal(await isOpen(), true, `open after ${press} Escape`);
+            }
+            // even a close that no key asked for (the back gesture of a phone) does not lose the dialog
+            await page.eval(`window.__dialog.element.close()`);
+            await page.waitFor(`window.__dialog.element.matches(":modal")`, { timeout: 5000 });
+            assert.equal(await page.eval(`window.__result`), "open");
+            if (options.includes("__decide")) {
+                await page.eval(`window.__decide(true)`);
+                await page.waitFor(`window.__result === null`, { timeout: 5000 });
+            } else {
+                await page.eval(`window.__dialog.element.remove()`);
+            }
+        }));
+    }
+    test("an ordinary dialog still closes on one Escape", { timeout: 240000 }, () => withPage("/dialogs", async page => {
+        await page.eval(`import("/athena/dialog.js").then(({ showDialog }) => { window.__result = "open"; showDialog({ title: "Go", content: "x" }).then(value => { window.__result = value; }); })`);
+        await page.press("Escape", "Escape", 27);
+        await page.waitFor(`window.__result === null && !document.querySelector("dialog.dialog")`, { timeout: 5000 });
+    }));
+});
+
+describe("view transitions", { skip }, () => {
+    test("(ATH-91) a transition that a newer one interrupts leaves no uncaught error", { timeout: 240000 }, () => withPage("/", async page => {
+        await page.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "no-preference" }] });
+        const ran = await page.eval(`import("/athena/motion.js").then(async ({ viewTransition }) => { let ran = 0; await Promise.all([viewTransition(() => { ran++; }), viewTransition(() => { ran++; })]); await new Promise(done => setTimeout(done, 200)); return ran; })`);
+        assert.equal(ran, 2);
+    }));
+});

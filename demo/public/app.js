@@ -18,6 +18,7 @@ const manager = createThemeManager({
         { id: "athena", name: "Athena", description: "The plain blue and grey of Athena UI" },
         { id: "contrast", name: "High contrast", description: "Black and white with strong borders" },
         { id: "ocean", name: "Ocean", description: "A theme of this demo: two blocks of tokens" },
+        { id: "olympus", name: "Olympus", description: "Old Greek: marble, terracotta, the Greek key and the gods" },
         { id: "bridge", name: "Bridge", description: "Inspired by LCARS: swept frames, a rail of pill buttons", defaultMode: "dark" }
     ],
     storageKey: "athena.demo.appearance",
@@ -133,6 +134,7 @@ const router = createRouter({
 });
 shared.router = router;
 router.onChange(context => shared.menu.select(context.path));   // the active item, also for the first page and for pages the menu has no link to
+router.onChange(context => { document.documentElement.dataset.page = context.path.slice(1) || "home"; });   // the Olympus theme has an emblem for every page
 router.start();
 
 // A language switch changes the texts of Athena UI itself (buttons, messages): the demo texts stay English
