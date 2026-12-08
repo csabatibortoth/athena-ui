@@ -103,7 +103,7 @@ export default {
     "tone.ok": "ben",
     "tone.warn": "aviso",
     "tone.bad": "crítico",
-    "chart.zoomHint": "Área da gráfica. Máis e menos amplían ou reducen, as frechas desprazan, 0 restablece, Alt cunha frecha le os valores.",
+    "chart.zoomHint": "Área da gráfica. Máis amplía, menos reduce. As frechas esquerda e dereita desprazan a vista. 0 restablece o zoom. Alt coa frecha esquerda ou dereita le os valores.",
     "chart.readHint": "Área da gráfica. As frechas esquerda e dereita len os valores un a un, Inicio e Fin van ao primeiro e ao último, Escape agocha a información.",
     "chart.resetZoom": "Restablecer o zoom",
     "chart.legend": "Series",

@@ -103,7 +103,7 @@ export default {
     "tone.ok": "bine",
     "tone.warn": "avertisment",
     "tone.bad": "critic",
-    "chart.zoomHint": "Zona graficului. Plus și minus măresc sau micșorează, săgețile deplasează, 0 resetează, Alt cu o săgeată citește valorile.",
+    "chart.zoomHint": "Zona graficului. Plus mărește, minus micșorează. Săgețile stânga și dreapta deplasează vizualizarea. 0 resetează zoomul. Alt cu săgeata stânga sau dreapta citește valorile.",
     "chart.readHint": "Zona graficului. Săgețile stânga și dreapta citesc valorile pe rând, Home și End merg la prima și la ultima, Escape ascunde sfatul.",
     "chart.resetZoom": "Resetează zoomul",
     "chart.legend": "Serii",

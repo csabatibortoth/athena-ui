@@ -103,7 +103,7 @@ export default {
     "tone.ok": "da",
     "tone.warn": "rhybudd",
     "tone.bad": "critigol",
-    "chart.zoomHint": "Ardal y siart. Mae plws a minws yn chwyddo, y saethau yn symud, 0 yn ailosod, Alt gyda saeth yn darllen y gwerthoedd.",
+    "chart.zoomHint": "Ardal y siart. Mae plws yn chwyddo, minws yn lleihau. Mae’r saethau chwith a de yn symud yr olwg. Mae 0 yn ailosod y chwyddo. Mae Alt gyda’r saeth chwith neu dde yn darllen y gwerthoedd.",
     "chart.readHint": "Ardal y siart. Mae’r saethau chwith a de yn darllen y gwerthoedd fesul un, Home ac End yn mynd i’r cyntaf a’r olaf, Escape yn cuddio’r cyngor.",
     "chart.resetZoom": "Ailosod y chwyddo",
     "chart.legend": "Cyfresi",

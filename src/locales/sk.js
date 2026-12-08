@@ -103,7 +103,7 @@ export default {
     "tone.ok": "dobré",
     "tone.warn": "upozornenie",
     "tone.bad": "kritické",
-    "chart.zoomHint": "Plocha grafu. Plus a mínus mení priblíženie, šípky posúvajú, 0 obnoví, Alt so šípkou číta hodnoty.",
+    "chart.zoomHint": "Plocha grafu. Plus približuje, mínus odďaľuje. Šípky vľavo a vpravo posúvajú zobrazenie. 0 obnoví priblíženie. Alt so šípkou vľavo alebo vpravo číta hodnoty.",
     "chart.readHint": "Plocha grafu. Šípky vľavo a vpravo čítajú hodnoty po jednej, Home a End prejdú na prvú a poslednú, Escape skryje popis.",
     "chart.resetZoom": "Obnoviť priblíženie",
     "chart.legend": "Rady",

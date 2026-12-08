@@ -103,7 +103,7 @@ export default {
     "tone.ok": "gut",
     "tone.warn": "Warnung",
     "tone.bad": "kritisch",
-    "chart.zoomHint": "Diagrammfläche. Plus und Minus zoomen, die Pfeiltasten verschieben, 0 setzt zurück, Alt mit einer Pfeiltaste liest die Werte.",
+    "chart.zoomHint": "Diagrammfläche. Plus vergrößert, Minus verkleinert. Die Pfeiltasten links und rechts verschieben die Ansicht. 0 setzt den Zoom zurück. Alt mit der linken oder rechten Pfeiltaste liest die Werte.",
     "chart.readHint": "Diagrammfläche. Die linke und rechte Pfeiltaste lesen die Werte einzeln, Pos1 und Ende springen zum ersten und letzten, Escape blendet den Tooltip aus.",
     "chart.resetZoom": "Zoom zurücksetzen",
     "chart.legend": "Datenreihen",

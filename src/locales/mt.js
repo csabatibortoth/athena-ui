@@ -103,7 +103,7 @@ export default {
     "tone.ok": "tajjeb",
     "tone.warn": "twissija",
     "tone.bad": "kritiku",
-    "chart.zoomHint": "Żona tal-grafika. Plus u minus iżżumjaw, il-vleġeġ iċaqalqu, 0 jirrisettja, Alt bi vleġġa taqra l-valuri.",
+    "chart.zoomHint": "Żona tal-grafika. Plus ikabbar, minus iċekken. Il-vleġeġ tax-xellug u tal-lemin iċaqalqu l-veduta. 0 jirrisettja ż-żum. Alt bil-vleġġa tax-xellug jew tal-lemin jaqra l-valuri.",
     "chart.readHint": "Żona tal-grafika. Il-vleġeġ tax-xellug u tal-lemin jaqraw il-valuri wieħed wieħed, Home u End imorru għall-ewwel u għall-aħħar, Escape jaħbi s-suġġeriment.",
     "chart.resetZoom": "Irrisettja ż-żum",
     "chart.legend": "Serje",

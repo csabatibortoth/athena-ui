@@ -103,7 +103,7 @@ export default {
     "tone.ok": "hea",
     "tone.warn": "hoiatus",
     "tone.bad": "kriitiline",
-    "chart.zoomHint": "Diagrammi ala. Pluss ja miinus suumivad, nooleklahvid nihutavad, 0 lähtestab, Alt ja nooleklahv loevad väärtusi.",
+    "chart.zoomHint": "Diagrammi ala. Pluss suumib sisse, miinus välja. Vasak ja parem nooleklahv nihutavad vaadet. 0 lähtestab suumi. Alt koos vasaku või parema nooleklahviga loeb väärtusi.",
     "chart.readHint": "Diagrammi ala. Vasak ja parem nooleklahv loevad väärtusi ükshaaval, Home ja End viivad esimese ja viimaseni, Escape peidab kohtspikri.",
     "chart.resetZoom": "Lähtesta suum",
     "chart.legend": "Seeriad",

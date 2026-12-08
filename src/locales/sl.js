@@ -103,7 +103,7 @@ export default {
     "tone.ok": "dobro",
     "tone.warn": "opozorilo",
     "tone.bad": "kritično",
-    "chart.zoomHint": "Območje grafikona. Plus in minus povečujeta in pomanjšujeta, puščice premikajo, 0 ponastavi, Alt s puščico bere vrednosti.",
+    "chart.zoomHint": "Območje grafikona. Plus poveča, minus pomanjša. Leva in desna puščica premikata pogled. 0 ponastavi povečavo. Alt z levo ali desno puščico bere vrednosti.",
     "chart.readHint": "Območje grafikona. Leva in desna puščica bereta vrednosti eno za drugo, Home in End gresta na prvo in zadnjo, Escape skrije namig.",
     "chart.resetZoom": "Ponastavi povečavo",
     "chart.legend": "Nizi",

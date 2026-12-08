@@ -103,7 +103,7 @@ export default {
     "tone.ok": "dobro",
     "tone.warn": "upozorenje",
     "tone.bad": "kritično",
-    "chart.zoomHint": "Područje grafikona. Plus i minus zumiraju, strelice pomiču, 0 vraća, Alt sa strelicom čita vrijednosti.",
+    "chart.zoomHint": "Područje grafikona. Plus uvećava, minus umanjuje. Strelice lijevo i desno pomiču prikaz. 0 vraća zumiranje. Alt sa strelicom lijevo ili desno čita vrijednosti.",
     "chart.readHint": "Područje grafikona. Strelice lijevo i desno čitaju vrijednosti jednu po jednu, Home i End idu na prvu i posljednju, Escape skriva opis.",
     "chart.resetZoom": "Poništi zumiranje",
     "chart.legend": "Nizovi",

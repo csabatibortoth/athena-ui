@@ -103,7 +103,7 @@ export default {
     "tone.ok": "iyi",
     "tone.warn": "uyarı",
     "tone.bad": "kritik",
-    "chart.zoomHint": "Grafik alanı. Artı ve eksi yakınlaştırır, ok tuşları kaydırır, 0 sıfırlar, Alt ile ok tuşu değerleri okur.",
+    "chart.zoomHint": "Grafik alanı. Artı yakınlaştırır, eksi uzaklaştırır. Sol ve sağ ok tuşları görünümü kaydırır. 0 yakınlaştırmayı sıfırlar. Alt ile sol veya sağ ok tuşu değerleri okur.",
     "chart.readHint": "Grafik alanı. Sol ve sağ ok tuşları değerleri tek tek okur, Home ve End ilk ve son değere gider, Escape ipucunu gizler.",
     "chart.resetZoom": "Yakınlaştırmayı sıfırla",
     "chart.legend": "Seriler",

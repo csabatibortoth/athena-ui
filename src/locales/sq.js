@@ -103,7 +103,7 @@ export default {
     "tone.ok": "mirë",
     "tone.warn": "paralajmërim",
     "tone.bad": "kritike",
-    "chart.zoomHint": "Zona e grafikut. Plus dhe minus zmadhojnë, shigjetat lëvizin, 0 rivendos, Alt me një shigjetë lexon vlerat.",
+    "chart.zoomHint": "Zona e grafikut. Plusi zmadhon, minusi zvogëlon. Shigjetat majtas dhe djathtas lëvizin pamjen. 0 rivendos zmadhimin. Alt me shigjetën majtas ose djathtas lexon vlerat.",
     "chart.readHint": "Zona e grafikut. Shigjetat majtas dhe djathtas lexojnë vlerat një nga një, Home dhe End shkojnë te e para dhe e fundit, Escape fsheh këshillën.",
     "chart.resetZoom": "Rivendos zmadhimin",
     "chart.legend": "Seritë",

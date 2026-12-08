@@ -103,7 +103,7 @@ export default {
     "tone.ok": "bo",
     "tone.warn": "avís",
     "tone.bad": "crític",
-    "chart.zoomHint": "Àrea del gràfic. Més i menys amplien o redueixen, les fletxes desplacen, 0 restableix, Alt amb una fletxa llegeix els valors.",
+    "chart.zoomHint": "Àrea del gràfic. Més amplia, menys redueix. Les fletxes esquerra i dreta desplacen la vista. 0 restableix el zoom. Alt amb la fletxa esquerra o dreta llegeix els valors.",
     "chart.readHint": "Àrea del gràfic. Les fletxes esquerra i dreta llegeixen els valors d’un en un, Inici i Fi van al primer i a l’últim, Esc amaga l’indicador.",
     "chart.resetZoom": "Restableix el zoom",
     "chart.legend": "Sèries",

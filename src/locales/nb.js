@@ -103,7 +103,7 @@ export default {
     "tone.ok": "bra",
     "tone.warn": "advarsel",
     "tone.bad": "kritisk",
-    "chart.zoomHint": "Diagramområde. Pluss og minus zoomer, piltastene flytter, 0 tilbakestiller, Alt og en piltast leser verdiene.",
+    "chart.zoomHint": "Diagramområde. Pluss zoomer inn, minus zoomer ut. Venstre og høyre piltast flytter visningen. 0 tilbakestiller zoom. Alt med venstre eller høyre piltast leser verdiene.",
     "chart.readHint": "Diagramområde. Venstre og høyre piltast leser verdiene én om gangen, Home og End går til den første og den siste, Escape skjuler verktøytipset.",
     "chart.resetZoom": "Tilbakestill zoom",
     "chart.legend": "Serier",

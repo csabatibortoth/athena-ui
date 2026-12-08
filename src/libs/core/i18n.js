@@ -108,7 +108,7 @@ const messages = {
         "tone.ok": "good",
         "tone.warn": "warning",
         "tone.bad": "critical",
-        "chart.zoomHint": "Chart plot. Plus and minus zoom, arrow keys move, 0 resets, Alt and an arrow key read the values.",
+        "chart.zoomHint": "Chart plot. Plus zooms in, minus zooms out. The left and right arrow keys move the view, 0 resets. Alt and those arrow keys read the values.",
         "chart.readHint": "Chart plot. The left and right arrow keys read the values one by one, Home and End go to the first and the last, Escape hides the tooltip.",
         "chart.resetZoom": "Reset zoom",
         "chart.legend": "Series",
@@ -276,15 +276,15 @@ const messages = {
         "json.expandAll": "Összes kinyitása",
         "json.collapseAll": "Összes bezárása",
         "json.copyValue": "Az érték másolása",
-        "json.copyPath": "Az út másolása: {path}",
-        "json.tooDeep": "Túl mély ahhoz, hogy itt megjelenjen. Másold az értéket, hogy mindent elolvass.",
+        "json.copyPath": "Elérési út másolása: {path}",
+        "json.tooDeep": "Túl mély ahhoz, hogy itt megjelenjen. A teljes tartalomhoz másolja az értéket.",
         "json.more": "… még {count}",
         "json.moreChars": "… (még {count} karakter)",
-        "json.nodeLimit": "… elértük a csomóponti határt ({count}). Másold az értéket, hogy mindent elolvass.",
+        "json.nodeLimit": "… elértük a csomóponti határt ({count}). A teljes tartalomhoz másolja az értéket.",
         "tone.ok": "rendben",
         "tone.warn": "figyelmeztetés",
         "tone.bad": "kritikus",
-        "chart.zoomHint": "A diagram területe. A plusz és a mínusz nagyít, a nyilak mozgatnak, a 0 visszaállít, az Alt és egy nyíl az értékeket olvassa.",
+        "chart.zoomHint": "A diagram területe. A plusz nagyít, a mínusz kicsinyít. A bal és a jobb nyíl mozgatja a nézetet, a 0 visszaállít. Az Alt és a bal vagy a jobb nyíl az értékeket olvassa.",
         "chart.readHint": "A diagram területe. A bal és a jobb nyíl egyenként olvassa az értékeket, a Home és az End az elsőre és az utolsóra ugrik, az Escape elrejti a súgót.",
         "chart.resetZoom": "Nagyítás visszaállítása",
         "chart.legend": "Adatsorok",
@@ -355,9 +355,9 @@ const messages = {
         "rt.unlink": "Hivatkozás törlése",
         "rt.clear": "Formázás törlése",
         "rt.undo": "Visszavonás",
-        "rt.redo": "Újra",
+        "rt.redo": "Újbóli végrehajtás",
         "rt.linkPrompt": "Hivatkozás címe",
-        "rt.source": "HTML forrás"
+        "rt.source": "HTML-forrás"
     }
 };
 

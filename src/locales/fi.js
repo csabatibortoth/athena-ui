@@ -103,7 +103,7 @@ export default {
     "tone.ok": "hyvä",
     "tone.warn": "varoitus",
     "tone.bad": "kriittinen",
-    "chart.zoomHint": "Kaavion piirtoalue. Plus ja miinus zoomaavat, nuolinäppäimet siirtävät, 0 palauttaa, Alt ja nuolinäppäin lukevat arvot.",
+    "chart.zoomHint": "Kaavion piirtoalue. Plus lähentää, miinus loitontaa. Vasen ja oikea nuolinäppäin siirtävät näkymää. 0 palauttaa zoomauksen. Alt ja vasen tai oikea nuolinäppäin lukevat arvot.",
     "chart.readHint": "Kaavion piirtoalue. Vasen ja oikea nuolinäppäin lukevat arvot yksitellen, Home ja End siirtyvät ensimmäiseen ja viimeiseen, Escape piilottaa työkaluvihjeen.",
     "chart.resetZoom": "Palauta zoomaus",
     "chart.legend": "Sarjat",

@@ -103,7 +103,7 @@ export default {
     "tone.ok": "go maith",
     "tone.warn": "rabhadh",
     "tone.bad": "criticiúil",
-    "chart.zoomHint": "Limistéar na cairte. Súmálann móide agus lúide, bogann na saigheadeochracha, athshocraíonn 0, léann Alt le saighead na luachanna.",
+    "chart.zoomHint": "Limistéar na cairte. Súmálann móide isteach, súmálann lúide amach. Bogann na saigheada ar chlé agus ar dheis an t-amharc. Athshocraíonn 0 an súmáil. Léann Alt leis an tsaighead chlé nó dheas na luachanna.",
     "chart.readHint": "Limistéar na cairte. Léann na saigheada ar chlé agus ar dheis na luachanna ceann ar cheann, téann Home agus End go dtí an chéad cheann agus an ceann deireanach, folaíonn Escape an leid.",
     "chart.resetZoom": "Athshocraigh an súmáil",
     "chart.legend": "Sraitheanna",

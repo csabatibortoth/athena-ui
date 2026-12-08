@@ -103,7 +103,7 @@ export default {
     "tone.ok": "bom",
     "tone.warn": "aviso",
     "tone.bad": "crítico",
-    "chart.zoomHint": "Área do gráfico. Mais e menos ampliam, as setas deslocam, 0 repõe, Alt com uma seta lê os valores.",
+    "chart.zoomHint": "Área do gráfico. Mais amplia, menos reduz. As setas esquerda e direita deslocam a vista. 0 repõe o zoom. Alt com a seta esquerda ou direita lê os valores.",
     "chart.readHint": "Área do gráfico. As setas esquerda e direita leem os valores um a um, Home e End vão para o primeiro e o último, Esc oculta a dica.",
     "chart.resetZoom": "Repor zoom",
     "chart.legend": "Séries",

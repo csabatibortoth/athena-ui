@@ -103,7 +103,7 @@ export default {
     "tone.ok": "bra",
     "tone.warn": "varning",
     "tone.bad": "kritiskt",
-    "chart.zoomHint": "Diagramyta. Plus och minus zoomar, piltangenterna flyttar, 0 återställer, Alt och en piltangent läser värdena.",
+    "chart.zoomHint": "Diagramyta. Plus zoomar in, minus zoomar ut. Vänster- och högerpil flyttar vyn. 0 återställer zoomen. Alt med vänster- eller högerpil läser värdena.",
     "chart.readHint": "Diagramyta. Vänster- och högerpil läser värdena ett i taget, Home och End går till det första och det sista, Escape döljer knappbeskrivningen.",
     "chart.resetZoom": "Återställ zoomen",
     "chart.legend": "Serier",

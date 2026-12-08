@@ -103,7 +103,7 @@ export default {
     "tone.ok": "gerai",
     "tone.warn": "įspėjimas",
     "tone.bad": "kritinė būsena",
-    "chart.zoomHint": "Diagramos plotas. Pliusas ir minusas keičia mastelį, rodyklės pastumia, 0 atkuria, Alt su rodykle perskaito reikšmes.",
+    "chart.zoomHint": "Diagramos plotas. Pliusas priartina, minusas atitolina. Kairė ir dešinė rodyklės pastumia vaizdą. 0 atkuria mastelį. Alt su kaire arba dešine rodykle perskaito reikšmes.",
     "chart.readHint": "Diagramos plotas. Kairė ir dešinė rodyklės skaito reikšmes po vieną, Home ir End pereina prie pirmos ir paskutinės, Escape paslepia patarimą.",
     "chart.resetZoom": "Atkurti mastelį",
     "chart.legend": "Sekos",

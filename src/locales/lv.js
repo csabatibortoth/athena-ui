@@ -103,7 +103,7 @@ export default {
     "tone.ok": "labi",
     "tone.warn": "brīdinājums",
     "tone.bad": "kritiski",
-    "chart.zoomHint": "Diagrammas laukums. Pluss un mīnuss tālummaina, bulttaustiņi pārbīda, 0 atiestata, Alt ar bulttaustiņu nolasa vērtības.",
+    "chart.zoomHint": "Diagrammas laukums. Pluss tuvina, mīnuss tālina. Kreisais un labais bulttaustiņš pārbīda skatu. 0 atiestata tālummaiņu. Alt ar kreiso vai labo bulttaustiņu nolasa vērtības.",
     "chart.readHint": "Diagrammas laukums. Kreisais un labais bulttaustiņš nolasa vērtības pa vienai, Home un End pāriet uz pirmo un pēdējo, Escape paslēpj padomu.",
     "chart.resetZoom": "Atiestatīt tālummaiņu",
     "chart.legend": "Sērijas",

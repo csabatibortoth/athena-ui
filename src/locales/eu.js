@@ -103,7 +103,7 @@ export default {
     "tone.ok": "ondo",
     "tone.warn": "abisua",
     "tone.bad": "kritikoa",
-    "chart.zoomHint": "Grafikoaren eremua. Gehi eta ken teklek zooma egiten dute, geziek lekuz aldatzen dute, 0 teklak berrezartzen du, Alt eta gezi batek balioak irakurtzen dituzte.",
+    "chart.zoomHint": "Grafikoaren eremua. Gehi teklak handitu egiten du, ken teklak txikitu. Ezker eta eskuin geziek ikuspegia mugitzen dute. 0 teklak zooma berrezartzen du. Alt eta ezker edo eskuin geziak balioak irakurtzen dituzte.",
     "chart.readHint": "Grafikoaren eremua. Ezker eta eskuin geziek balioak banan-banan irakurtzen dituzte, Hasiera eta Amaiera teklak lehenera eta azkenera doaz, Ihes teklak argibidea ezkutatzen du.",
     "chart.resetZoom": "Berrezarri zooma",
     "chart.legend": "Serieak",

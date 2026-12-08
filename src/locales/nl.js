@@ -103,7 +103,7 @@ export default {
     "tone.ok": "goed",
     "tone.warn": "waarschuwing",
     "tone.bad": "kritiek",
-    "chart.zoomHint": "Grafiekgebied. Plus en min zoomen, pijltoetsen verschuiven, 0 herstelt, Alt met een pijltoets leest de waarden.",
+    "chart.zoomHint": "Grafiekgebied. Plus zoomt in, min zoomt uit. De pijltoetsen links en rechts verschuiven de weergave. 0 herstelt de zoom. Alt met de pijltoets links of rechts leest de waarden.",
     "chart.readHint": "Grafiekgebied. De pijltoetsen links en rechts lezen de waarden één voor één, Home en End gaan naar de eerste en de laatste, Escape verbergt de tooltip.",
     "chart.resetZoom": "Zoom herstellen",
     "chart.legend": "Reeksen",

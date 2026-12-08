@@ -103,7 +103,7 @@ export default {
     "tone.ok": "dobry",
     "tone.warn": "ostrzeżenie",
     "tone.bad": "krytyczny",
-    "chart.zoomHint": "Obszar wykresu. Plus i minus zmieniają powiększenie, strzałki przesuwają, 0 przywraca, Alt ze strzałką odczytuje wartości.",
+    "chart.zoomHint": "Obszar wykresu. Plus przybliża, minus oddala. Strzałki w lewo i w prawo przesuwają widok. 0 przywraca powiększenie. Alt ze strzałką w lewo lub w prawo odczytuje wartości.",
     "chart.readHint": "Obszar wykresu. Strzałki w lewo i w prawo odczytują kolejne wartości, Home i End przechodzą do pierwszej i ostatniej, Escape ukrywa dymek.",
     "chart.resetZoom": "Przywróć powiększenie",
     "chart.legend": "Serie",

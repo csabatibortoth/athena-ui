@@ -103,7 +103,7 @@ export default {
     "tone.ok": "buono",
     "tone.warn": "avviso",
     "tone.bad": "critico",
-    "chart.zoomHint": "Area del grafico. Più e meno ingrandiscono, le frecce spostano, 0 ripristina, Alt con una freccia legge i valori.",
+    "chart.zoomHint": "Area del grafico. Più ingrandisce, meno riduce. Le frecce sinistra e destra spostano la vista. 0 ripristina lo zoom. Alt con la freccia sinistra o destra legge i valori.",
     "chart.readHint": "Area del grafico. Le frecce sinistra e destra leggono i valori uno alla volta, Inizio e Fine vanno al primo e all’ultimo, Esc nasconde il suggerimento.",
     "chart.resetZoom": "Ripristina zoom",
     "chart.legend": "Serie",

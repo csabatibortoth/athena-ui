@@ -103,7 +103,7 @@ export default {
     "tone.ok": "gott",
     "tone.warn": "viðvörun",
     "tone.bad": "alvarlegt",
-    "chart.zoomHint": "Teiknisvæði línurits. Plús og mínus breyta aðdrætti, örvalyklar færa, 0 endurstillir, Alt og örvalykill lesa gildin.",
+    "chart.zoomHint": "Teiknisvæði línurits. Plús stækkar, mínus minnkar. Vinstri og hægri örvalyklar færa sýnina. 0 endurstillir aðdrátt. Alt með vinstri eða hægri örvalykli les gildin.",
     "chart.readHint": "Teiknisvæði línurits. Vinstri og hægri örvalyklar lesa gildin eitt í einu, Home og End fara á fyrsta og síðasta, Escape felur ábendinguna.",
     "chart.resetZoom": "Endurstilla aðdrátt",
     "chart.legend": "Gagnaraðir",
