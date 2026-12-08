@@ -18,6 +18,7 @@ const PARTS = [
     "11-board.js",
     "12-ath-60-69.js",
     "13-timeline-sprite-media.js",
+    "14-wizard.js",
 ];
 for (const part of PARTS) {
     try {

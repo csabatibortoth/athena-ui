@@ -49,7 +49,7 @@ const reload = async (page, before = "") => {
 
 describe("every page draws, without a single error, under the strict policy", { skip }, () => {
     const pages = [
-        ["/", "Athena UI"], ["/tables", "Tables"], ["/charts", "Charts"], ["/widgets", "Widgets"], ["/board", "Board"], ["/code", "Code"], ["/motion", "Motion"], ["/media", "Media"], ["/forms", "Forms"], ["/dialogs", "Dialogs and feedback"], ["/navigation", "Navigation"],
+        ["/", "Athena UI"], ["/tables", "Tables"], ["/charts", "Charts"], ["/widgets", "Widgets"], ["/board", "Board"], ["/code", "Code"], ["/motion", "Motion"], ["/media", "Media"], ["/forms", "Forms"], ["/wizard", "Wizard"], ["/dialogs", "Dialogs and feedback"], ["/navigation", "Navigation"],
         ["/themes", "Themes, modes and tokens"], ["/about", "About this demo"], ["/account", "Account"],
         ["/admin", "Account"],                  // not signed in: the router sends the visitor to the sign in page
         ["/nowhere", "Page not found"]
@@ -65,7 +65,7 @@ describe("every page draws, without a single error, under the strict policy", { 
 });
 
 describe("no page scrolls sideways", { skip }, () => {
-    const routes = ["/", "/tables", "/charts", "/forms", "/dialogs", "/navigation", "/widgets", "/board", "/code", "/motion", "/media", "/themes", "/about", "/account"];
+    const routes = ["/", "/tables", "/charts", "/forms", "/wizard", "/dialogs", "/navigation", "/widgets", "/board", "/code", "/motion", "/media", "/themes", "/about", "/account"];
     // the last run has a wide font: how wide text is differs from machine to machine, and a page must not depend on it
     for (const [width, font] of [[320, ""], [375, ""], [768, ""], [1440, ""], [320, "monospace"]]) {
         test(`at ${width} px${font ? ` with a ${font} font` : ""}`, { timeout: 240000 }, async () => {

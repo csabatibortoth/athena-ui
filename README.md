@@ -71,7 +71,7 @@ import { generateTable } from "athena-ui-js/table";        // or only what you u
 ```
 
 The entry points are `table`, `chart`, `dialog`, `menu`, `navigation`, `forms`, `feedback`, `components`, `inputs`, `router`, `session`, `theme`, `i18n`, `format`,
-`validation`, `motion`, `widgets`, `board`, `code`, `json-tree`, `media`, `sanitize`, `csv`, `dom` and `controls`; besides them `app` (the page layout without the components),
+`validation`, `motion`, `widgets`, `board`, `code`, `json-tree`, `media`, `wizard`, `sanitize`, `csv`, `dom` and `controls`; besides them `app` (the page layout without the components),
 `classic` (everything on `window`), `testing` (for your tests) and `theme-boot.js`. TypeScript definitions are included (`types/`, generated from the JSDoc with `npm run types`).
 The package has `"sideEffects"` for `classic.js`, `theme-boot.js` and CSS only, so a bundler drops everything you do not import.
 
@@ -138,6 +138,7 @@ The full guide is in **[docs/guide](docs/guide/)**, one page per area:
 | Themes and styling | [docs/guide/themes-and-styling.md](docs/guide/themes-and-styling.md) |
 | Motion: animations, timelines, sprites | [docs/guide/motion.md](docs/guide/motion.md) |
 | Media: a video and audio player | [docs/guide/media.md](docs/guide/media.md) |
+| Wizard: a task in several steps | [docs/guide/wizard.md](docs/guide/wizard.md) |
 | Widgets and the board | [docs/guide/widgets-and-board.md](docs/guide/widgets-and-board.md) |
 | Code: highlighting, an editor and a diff | [docs/guide/code.md](docs/guide/code.md) |
 | Foundations: safe DOM, parents and handles, names, older parts, testing | [docs/guide/foundations.md](docs/guide/foundations.md) |

@@ -39,6 +39,7 @@ Everything is exported from `athena-ui.js`:
 | `generateJsonTree`, `parseJson`, `pathOf`, `valueText` | See [JSON tree](components.md#json-tree) |
 | `timeline`, `timelinePosition`, `spriteAnimation`, `spriteFrames`, `spriteFramePosition` (only `athena-ui-js/motion`) | See [Timelines](motion.md#timelines) and [Sprite animation](motion.md#sprite-animation) |
 | `generateMediaPlayer`, `formatMediaTime` (only `athena-ui-js/media`) | See [Media](media.md#a-video-and-audio-player) |
+| `generateWizard`, `showWizardDialog` (only `athena-ui-js/wizard`) | See [Wizard](wizard.md) |
 | `generateCard`, `generateSection`, `generateGrid`, `generateBadge`, `generateAvatar`, `generateStat`, `generateLink`, `generateTooltip` | See [Components](components.md#components) |
 | `generateAutocomplete`, `generateMultiSelect`, `generateFileUpload`, `generateDropZone`, `generateStepper`, `generateDateRange`, `generateRichText`, `generateWysiwyg` | See [Inputs](forms-and-inputs.md#inputs) |
 | `sanitizeHtml(html)`, `htmlToText(html)`, `isSafeUrl(url)` | The allow-list sanitizer behind the rich text editor |
