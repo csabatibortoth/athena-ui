@@ -17,13 +17,12 @@ function registerTypes() {
         title: "Statistic", description: "One number with a note", defaultSize: { w: 3, h: 2 }, minSize: { w: 2, h: 2 }, defaultConfig: { label: "Hosts online", value: 1280, note: "of 100,000" },
         configForm: [{ name: "label", label: "Label", type: "text" }, { name: "value", label: "Value", type: "number" }, { name: "note", label: "Note", type: "text" }],
         render(context) {
-            let stat = generateStat({ parent: context.element, label: context.config.label, value: Number(context.config.value).toLocaleString(), note: context.config.note });
+            generateStat({ parent: context.element, label: context.config.label, value: Number(context.config.value).toLocaleString(), note: context.config.note });
             return {
                 update(next) {
                     context.element.replaceChildren();
-                    stat = generateStat({ parent: context.element, label: next.config.label, value: Number(next.config.value).toLocaleString(), note: next.config.note });
-                },
-                destroy() { stat = null; }
+                    generateStat({ parent: context.element, label: next.config.label, value: Number(next.config.value).toLocaleString(), note: next.config.note });
+                }
             };
         }
     });

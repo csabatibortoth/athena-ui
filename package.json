@@ -6,6 +6,7 @@
   "main": "./src/athena-ui.js",
   "scripts": {
     "test": "node --test tests/*.test.js",
+    "lint": "eslint .",
     "test:browser": "node tests/browser/run.mjs",
     "docs": "node scripts/styling-docs.mjs",
     "tokens": "node scripts/dark-tokens.mjs",
@@ -184,6 +185,8 @@
   "author": "Csaba Tóth (https://github.com/csabatibortoth)",
   "license": "MIT",
   "devDependencies": {
+    "eslint": "^10.16.0",
+    "globals": "^17.15.0",
     "typescript": "^5.9.3"
   },
   "types": "./types/athena-ui.d.ts"

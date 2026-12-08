@@ -6,7 +6,7 @@
 import { asHandle, cx, el, resolveElement, uid } from "../../core/dom.js";
 import { translate } from "../../core/i18n.js";
 import { getLanguage, tokenize } from "../../core/codeLanguages.js";
-import { lineNodes, tokensToLines } from "./codeGenerator.js";
+import { lineNodes } from "./codeGenerator.js";
 import { foldAt, foldRegions, fullLine, fullText, moveFolds, toFull, touchesFold, unfoldAt, visibleLine } from "../../core/codeFolding.js";
 import { createMinimap } from "./minimap.js";
 import { editAll, nextOccurrence, stepOver, wordAt } from "./multiCursor.js";

@@ -46,7 +46,6 @@ const reload = async (page, before = "") => {
     await page.eval(`window.__stale = true; ${before}; location.reload()`);
     await page.waitFor(`!window.__stale && document.readyState === "complete"`, { timeout: 90000 });
 };
-const title = page => page.eval(`document.querySelector(".page-title")?.textContent`);
 
 describe("every page draws, without a single error, under the strict policy", { skip }, () => {
     const pages = [

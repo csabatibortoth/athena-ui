@@ -1,5 +1,5 @@
 // Browser tests: code. Loaded by ../suite.js, run by `npm run test:browser`.
-import { test, assert, equal, tick, escape, key, type, pointer, $1, $$, A, waitUntil, press } from "../harness.js";
+import { test, assert, equal, tick, key, $1, $$, A, waitUntil } from "../harness.js";
 
 /* ------------------CODE------------------- */
 
