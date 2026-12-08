@@ -81,7 +81,7 @@ setLocale("fr");
 translate("login");
 ```
 
-English and Hungarian are built in. `athena-ui-js/locales/` has `de`, `es`, `fr`, `it` and `pt` (European Portuguese). They have not yet been checked by native speakers.
+English and Hungarian are built in. `athena-ui-js/locales/` has `da`, `de`, `es`, `fr`, `it`, `nb`, `nl`, `pt` (European Portuguese) and `sv`. They have not yet been checked by native speakers.
 
 Missing texts fall back to English. See `src/libs/core/i18n.js` for all keys.
 
