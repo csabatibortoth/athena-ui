@@ -10,7 +10,8 @@ let counter = 0;
 // What el() refuses, so that data can never turn into script: event handler attributes (on*), inline style (a strict
 // Content-Security-Policy forbids it anyway), srcdoc, and DOM properties that parse HTML.
 const BLOCKED_ATTRIBUTE = /^(on|style$|srcdoc$)/i;
-const BLOCKED_PROPERTY = /^(on|innerHTML$|outerHTML$|srcdoc$|insertAdjacentHTML$)/i;
+// protocol: it can turn a checked "mailto:" address into a "javascript:" one afterwards.
+const BLOCKED_PROPERTY = /^(on|innerHTML$|outerHTML$|srcdoc$|insertAdjacentHTML$|protocol$)/i;
 const URL_ATTRIBUTE = new Set(["href", "src", "action", "formaction", "poster", "xlink:href", "cite", "data"]);
 
 // Unique element id, for label / aria wiring.
@@ -54,7 +55,17 @@ export function el(tag, props = {}, ...children) {
     }
     for (const [name, value] of Object.entries(props.prop ?? {})) {
         if (BLOCKED_PROPERTY.test(name)) throw new TypeError(`Athena UI: the property "${name}" is not allowed in el()`);
-        node[name] = value;
+        // The same address check as for attributes. "data" is an address only on <object>.
+        const key = name.toLowerCase();
+        if (URL_ATTRIBUTE.has(key) && (key !== "data" || node.localName === "object")) {
+            const url = String(value ?? "");   // read once: what is checked is what is assigned
+            if (value == null) continue;
+            if (!isSafeUrl(url)) {
+                console.warn(`Athena UI: an unsafe address was refused in "${name}"`);
+                continue;
+            }
+            node[name] = url;
+        } else node[name] = value;
     }
     for (const child of children) setContent(node, child);
     return node;
@@ -132,16 +143,17 @@ export function asHandle(handle, { element = handle.element, also } = {}) {
 export const cx = (...classes) => classes.filter(Boolean).join(" ");
 
 /**
- * A stricter el(): only the tags and attributes on your lists are allowed, everything else is refused (a tag throws, an attribute is
- * skipped with a warning). For pages that are built from data you do not control, such as a plugin API. The refusals of el() still apply.
+ * A stricter el(): only the tags, attributes and DOM properties on your lists are allowed, everything else is refused (a tag throws, an
+ * attribute or property is skipped with a warning). For pages that are built from data you do not control, such as a plugin API. The refusals of el() still apply.
  *
  * @param {object} allow
  * @param {string[]} [allow.tags] allowed tag names (default: any)
  * @param {string[]} allow.attributes allowed attribute names, lower case: ["class", "title", "href"]
  * @param {boolean} [allow.dataAndAria=true] data-* and aria-* attributes are allowed too
+ * @param {string[]} [allow.properties] allowed DOM properties, besides the names in `attributes` (default: value, checked, selected, disabled)
  * @returns {typeof el}
  */
-export function createSafeBuilder({ tags, attributes = [], dataAndAria = true } = {}) {
+export function createSafeBuilder({ tags, attributes = [], dataAndAria = true, properties = ["value", "checked", "selected", "disabled"] } = {}) {
     const allowedTags = tags ? new Set(tags.map(tag => tag.toLowerCase())) : null;
     const allowedAttributes = new Set(attributes.map(name => name.toLowerCase()));
     return (tag, props = {}, ...children) => {
@@ -152,6 +164,11 @@ export function createSafeBuilder({ tags, attributes = [], dataAndAria = true } 
             if (allowedAttributes.has(lower) || (dataAndAria && (lower.startsWith("data-") || lower.startsWith("aria-")))) attrs[name] = value;
             else console.warn(`Athena UI: the attribute "${name}" is not on the allow-list`);
         }
-        return el(tag, { ...props, attrs }, ...children);
+        const prop = {};
+        for (const [name, value] of Object.entries(props.prop ?? {})) {
+            if (properties.includes(name) || allowedAttributes.has(name.toLowerCase())) prop[name] = value;
+            else console.warn(`Athena UI: the property "${name}" is not on the allow-list`);
+        }
+        return el(tag, { ...props, attrs, prop }, ...children);
     };
 }

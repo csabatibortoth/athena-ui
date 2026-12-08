@@ -8,7 +8,7 @@ export default async function about(context, { app }) {
     generatePageHeader({ parent: root, title: "About this demo", description: "What you are looking at, and how it is served." });
 
     const what = block(root, "The library", "");
-    const facts = generateFacts({ parent: what, inline: true, items: [
+    generateFacts({ parent: what, inline: true, items: [
         { term: "Athena UI", description: config.version },
         { term: "Licence", description: "MIT" },
         { term: "Dependencies", description: "none" },

@@ -1,5 +1,5 @@
 // Browser tests: ATH-60..69: tones, chips, toolbar, split, copy, secret, collapsible sidebar, scrolling table, HTML legend. Loaded by ../suite.js, run by `npm run test:browser`.
-import { test, assert, equal, tick, frame, key, type, $1, $$, A } from "../harness.js";
+import { test, assert, equal, tick, $1, $$, A } from "../harness.js";
 
 /* ------------------ATH-60..69: tones, chips, toolbar, split, copy, secret, collapsible sidebar, scrolling table, HTML legend------------------- */
 

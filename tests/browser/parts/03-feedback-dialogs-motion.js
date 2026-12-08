@@ -1,5 +1,5 @@
 // Browser tests: feedback and dialogs. Loaded by ../suite.js, run by `npm run test:browser`.
-import { tests, test, assert, equal, tick, escape, key, type, pointer, $1, $$, A, submitted, reset, waitUntil } from "../harness.js";
+import { test, assert, equal, tick, escape, key, type, $1, $$, A, submitted, waitUntil } from "../harness.js";
 
 /* ------------------FEEDBACK AND DIALOGS------------------- */
 
@@ -579,7 +579,7 @@ test("menu: groups inside groups, keyboard in and out, active path, badges", asy
 test("table: data source with virtual scrolling asks for chunks while scrolling", async () => {
     const asked = [];
     let failChunk = null;
-    const table = A.generateTable({
+    A.generateTable({
         parent: "wrapper", id: "rv", chunkSize: 50, virtual: { height: 200, rowHeight: 30 }, filter: true, filterDelay: 10,
         columns: [{ key: "id" }, { key: "name" }],
         dataSource: async ({ page, pageSize, sort, filter }) => {

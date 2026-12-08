@@ -1,5 +1,5 @@
 // Browser tests: form builder. Loaded by ../suite.js, run by `npm run test:browser`.
-import { test, assert, equal, tick, type, $1, A, submitted } from "../harness.js";
+import { test, assert, equal, tick, $1, A } from "../harness.js";
 
 /* ------------------FORM BUILDER------------------- */
 

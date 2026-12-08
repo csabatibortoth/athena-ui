@@ -40,6 +40,11 @@ Dialogs and popovers are in the browser's top layer and need none.
 **Dark tokens have one source**: the block `:root[data-mode="dark"]` of `tokens.css`. `npm run tokens` copies it into the `prefers-color-scheme` block and into
 `dark/style.css` (the classic dark theme, `setTheme({ id: 1 })`); a test fails when a copy is out of date.
 
+**Touch screens** (ATH-81): on a coarse pointer (a finger) the buttons, tabs, pager buttons, menu items, list entries (dropdown, submenu, combobox),
+fields, sort headers, accordion headers, `.choice` and switch labels, and the close buttons of dialogs and alerts are at least 44 x 44 px, and a field's text is
+at least 16 px (smaller makes iOS zoom in). With a mouse the compact sizes stay. The box of a table row has no label and is drawn 24 px. An application
+that made these sizes itself can drop its own rules; its rules still win, as every rule outside the layer does.
+
 ### Generic class names Athena styles
 
 Some components use plain class names that an application may also use: `.chip` / `.chip-remove`, `.facts` / `.fact`, `.widget` / `.widget-body` / `.widget-header` / `.widget-title`,

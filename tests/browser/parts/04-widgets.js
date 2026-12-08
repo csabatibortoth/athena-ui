@@ -1,5 +1,5 @@
 // Browser tests: widgets. Loaded by ../suite.js, run by `npm run test:browser`.
-import { tests, test, assert, equal, tick, frame, escape, key, type, pointer, $1, $$, A, waitUntil, press } from "../harness.js";
+import { test, assert, equal, tick, frame, escape, key, type, $1, $$, A, waitUntil, press } from "../harness.js";
 
 /* ------------------WIDGETS------------------- */
 
@@ -167,7 +167,7 @@ test("tokens: control shape and heading type are unset by default and apply when
     const host = document.createElement("div");
     document.getElementById("wrapper").append(host);
     const button = A.generateButton({ parent: host, text: "Go" }).element;
-    const card = A.generateCard({ parent: host, title: "Title", content: "c" });
+    A.generateCard({ parent: host, title: "Title", content: "c" });
     const title = () => $1(".card-title", host);
     const radius = getComputedStyle(button).borderTopLeftRadius;
     equal(getComputedStyle(title()).textTransform, "none");
@@ -346,7 +346,7 @@ test("multiple cursors: a cursor in something locked stops the whole edit", () =
 });
 
 test("minimap: a picture beside the text, not for screen readers; without the options nothing changes", async () => {
-    const { host, editor, done } = featureEditor({ minimap: true });
+    const { host, done } = featureEditor({ minimap: true });
     await frame();
     const map = $1(".code-minimap", host);
     equal(map.getAttribute("aria-hidden"), "true");

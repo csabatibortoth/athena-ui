@@ -19,13 +19,14 @@ const BUILD = existsSync(join(here, "build.json")) ? JSON.parse(readFileSync(joi
 
 const TYPES = {
     ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
-    ".json": "application/json; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png", ".ico": "image/x-icon", ".txt": "text/plain; charset=utf-8", ".md": "text/markdown; charset=utf-8"
+    ".json": "application/json; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png", ".ico": "image/x-icon", ".txt": "text/plain; charset=utf-8", ".md": "text/markdown; charset=utf-8",
+    ".webm": "video/webm", ".wav": "audio/wav", ".vtt": "text/vtt; charset=utf-8"
 };
 const COMPRESSIBLE = new Set([".html", ".js", ".mjs", ".css", ".json", ".svg", ".txt", ".md"]);
 
 // The page needs nothing that a strict policy forbids: that is one of the things this demo shows.
 export const SECURITY_HEADERS = {
-    "Content-Security-Policy": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
+    "Content-Security-Policy": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
     "X-Content-Type-Options": "nosniff",
     "Referrer-Policy": "no-referrer",
     "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=()",
@@ -74,7 +75,22 @@ function serveFile(request, response, file) {
         response.end(request.method === "HEAD" ? undefined : body);
         return;
     }
-    response.writeHead(200, { ...headers, "Content-Length": stats.size });
+    // One range of bytes (a video is sought with these; a server that does not answer them makes it not seekable)
+    const range = /^bytes=(\d*)-(\d*)$/.exec(request.headers.range ?? "");
+    if (range && (range[1] || range[2])) {
+        const start = range[1] ? Number(range[1]) : Math.max(0, stats.size - Number(range[2]));
+        const end = range[1] && range[2] ? Math.min(Number(range[2]), stats.size - 1) : stats.size - 1;
+        if (start > end || start >= stats.size) {
+            response.writeHead(416, { ...headers, "Content-Range": `bytes */${stats.size}` });
+            response.end();
+            return;
+        }
+        response.writeHead(206, { ...headers, "Accept-Ranges": "bytes", "Content-Range": `bytes ${start}-${end}/${stats.size}`, "Content-Length": end - start + 1 });
+        if (request.method === "HEAD") response.end();
+        else createReadStream(file, { start, end }).pipe(response);
+        return;
+    }
+    response.writeHead(200, { ...headers, "Accept-Ranges": "bytes", "Content-Length": stats.size });
     if (request.method === "HEAD") response.end();
     else createReadStream(file).pipe(response);
 }

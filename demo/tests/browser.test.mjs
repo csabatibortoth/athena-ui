@@ -40,11 +40,16 @@ async function withPage(route, body) {
         await page.close();
     }
 }
-const title = page => page.eval(`document.querySelector(".page-title")?.textContent`);
+// location.reload() returns before the new document exists: the old one can still answer a waitFor, and in between there is no
+// documentElement at all. So mark the old page and wait until a new, complete one has taken its place (ATH-54).
+const reload = async (page, before = "") => {
+    await page.eval(`window.__stale = true; ${before}; location.reload()`);
+    await page.waitFor(`!window.__stale && document.readyState === "complete"`, { timeout: 90000 });
+};
 
 describe("every page draws, without a single error, under the strict policy", { skip }, () => {
     const pages = [
-        ["/", "Athena UI"], ["/tables", "Tables"], ["/charts", "Charts"], ["/widgets", "Widgets"], ["/board", "Board"], ["/code", "Code"], ["/motion", "Motion"], ["/forms", "Forms"], ["/dialogs", "Dialogs and feedback"], ["/navigation", "Navigation"],
+        ["/", "Athena UI"], ["/tables", "Tables"], ["/charts", "Charts"], ["/widgets", "Widgets"], ["/board", "Board"], ["/code", "Code"], ["/motion", "Motion"], ["/media", "Media"], ["/forms", "Forms"], ["/dialogs", "Dialogs and feedback"], ["/navigation", "Navigation"],
         ["/themes", "Themes, modes and tokens"], ["/about", "About this demo"], ["/account", "Account"],
         ["/admin", "Account"],                  // not signed in: the router sends the visitor to the sign in page
         ["/nowhere", "Page not found"]
@@ -60,7 +65,7 @@ describe("every page draws, without a single error, under the strict policy", { 
 });
 
 describe("no page scrolls sideways", { skip }, () => {
-    const routes = ["/", "/tables", "/charts", "/forms", "/dialogs", "/navigation", "/widgets", "/board", "/code", "/motion", "/themes", "/about", "/account"];
+    const routes = ["/", "/tables", "/charts", "/forms", "/dialogs", "/navigation", "/widgets", "/board", "/code", "/motion", "/media", "/themes", "/about", "/account"];
     // the last run has a wide font: how wide text is differs from machine to machine, and a page must not depend on it
     for (const [width, font] of [[320, ""], [375, ""], [768, ""], [1440, ""], [320, "monospace"]]) {
         test(`at ${width} px${font ? ` with a ${font} font` : ""}`, { timeout: 240000 }, async () => {
@@ -128,6 +133,63 @@ describe("what a person does", { skip }, () => {
         }
     });
 
+    test("touch screens (ATH-83): an application's own class rule wins over the 44 px field", { timeout: 240000 }, async () => {
+        await withPage("/forms", async page => {
+            await page.send("Emulation.setDeviceMetricsOverride", { width: 375, height: 800, deviceScaleFactor: 1, mobile: true });
+            await page.send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 5 });
+            await page.waitFor(`document.querySelector("input[type=text], input:not([type])")`, { timeout: 90000 });
+            const sizes = await page.eval(`(() => {
+                const input = document.querySelector("input[type=text], input:not([type])");
+                const size = () => [getComputedStyle(input).minHeight, getComputedStyle(input).fontSize];
+                const before = size();
+                const sheet = new CSSStyleSheet();
+                sheet.replaceSync(".app-compact { min-height: 20px; font-size: 12px }");
+                document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
+                input.classList.add("app-compact");
+                return { before, after: size() };
+            })()`);
+            assert.deepEqual(sizes, { before: ["44px", "16px"], after: ["20px", "12px"] });
+        });
+    });
+
+    test("touch screens (ATH-81): buttons, tabs, pagers, fields, sort headers, list entries and close buttons are at least 44 px; with a mouse they stay compact", { timeout: 240000 }, async () => {
+        // the controls of Athena; a box or a radio button counts by its label, the box of a table row is drawn 24 px (it has no label)
+        const controls = [".athena-button", ".tab", ".page-button", ".athena-table-pager button", ".rt-button", ".board-fold", ".code-block-copy", ".dialog-close", ".alert-close",
+            ".athena-menu .menu-control", ".sidebar-link", ".accordion-header", ".choice", ".theme-picker-option", ".dropdown-item", ".combobox-option", ".athena-table th.sortable",
+            "input:not([type=checkbox], [type=radio], [type=hidden]):not(.combobox-multiple .combobox-input)", "select", "textarea", ".combobox-multiple"].join(", ");
+        const small = `[...document.querySelectorAll(${JSON.stringify(controls)})].filter(node => { const box = node.getBoundingClientRect(); return box.width && (box.height < 44 || box.width < 44); })
+            .map(node => node.localName + "." + [...node.classList].join(".") + " " + Math.round(node.getBoundingClientRect().width) + "x" + Math.round(node.getBoundingClientRect().height))`;
+        const open = {
+            "/tables": "",
+            "/forms": `document.querySelector(".combobox:not(.combobox-multiple) .combobox-input").focus()`,
+            "/board": "",
+            "/code": "",
+            "/themes": "",
+            "/navigation": `document.querySelector(".dropdown-toggle").click()`,
+            "/dialogs": `[...document.querySelectorAll(".athena-button")].find(node => node.textContent === "Open small").click()`
+        };
+        for (const [route, action] of Object.entries(open)) {
+            await withPage(route, async page => {
+                await page.send("Emulation.setDeviceMetricsOverride", { width: 375, height: 800, deviceScaleFactor: 1, mobile: true });
+                await page.send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 5 });
+                await page.waitFor(`document.querySelector(".page-title") && document.querySelector(".athena-button")`, { timeout: 90000 });
+                await new Promise(resolve => setTimeout(resolve, 800));
+                assert.equal(await page.eval(`matchMedia("(pointer: coarse)").matches`), true, "a touch screen");
+                if (action) {
+                    await page.eval(action);
+                    await new Promise(resolve => setTimeout(resolve, 400));
+                }
+                assert.deepEqual(await page.eval(small), [], route);
+                assert.equal(await page.eval(`document.documentElement.scrollWidth - document.documentElement.clientWidth`), 0, `${route} scrolls sideways`);
+            });
+        }
+        await withPage("/dialogs", async page => {
+            await page.waitFor(`document.querySelector(".athena-button")`, { timeout: 90000 });
+            assert.equal(await page.eval(`matchMedia("(pointer: coarse)").matches`), false, "a mouse");
+            assert.ok(await page.eval(`document.querySelector(".athena-button").getBoundingClientRect().height`) < 44, "with a mouse a button keeps its compact size");
+        });
+    });
+
     test("code: a real click folds a block, the minimap scrolls, and a phone does not scroll sideways", { timeout: 240000 }, () => withPage("/code", async page => {
         await page.waitFor(`document.querySelector("#code-large .code-line.is-foldable")`, { timeout: 90000 });
         await page.eval(`document.getElementById("code-large").scrollIntoView({ block: "center", behavior: "instant" })`);
@@ -154,7 +216,7 @@ describe("what a person does", { skip }, () => {
         for (const mode of ["dark", "light"]) {
             await withPage("/about", async page => {
                 await page.send("Emulation.setDeviceMetricsOverride", { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
-                await page.eval(`localStorage.setItem("athena.demo.appearance", JSON.stringify({ theme: "bridge", mode: "${mode}" })); location.reload()`);
+                await reload(page, `localStorage.setItem("athena.demo.appearance", JSON.stringify({ theme: "bridge", mode: "${mode}" }))`);
                 await page.waitFor(`document.documentElement.dataset.theme === "bridge" && document.querySelector("#header .athena-menu-vertical .menu-control.is-active")`, { timeout: 90000 });
                 const [first, second] = await page.eval(`[...document.querySelectorAll("#header .athena-menu-list > li > .menu-control")].slice(0, 2).map(node => node.getBoundingClientRect().top)`);
                 assert.ok(second > first, "the items are below each other");
@@ -180,7 +242,7 @@ describe("what a person does", { skip }, () => {
             const choose = value => page.eval(`[...document.querySelectorAll(".theme-picker input")].find(input => input.value === "${value}").click()`);
             await choose("bridge");
             await page.waitFor(`document.documentElement.dataset.theme === "bridge" && document.documentElement.dataset.mode === "dark"`);
-            await page.eval(`location.reload()`);
+            await reload(page);
             await page.waitFor(`document.documentElement.dataset.theme === "bridge" && document.documentElement.dataset.mode === "dark" && document.querySelector(".theme-picker")`, { timeout: 90000 });
             await choose("athena");
             await page.waitFor(`document.documentElement.dataset.mode === "light"`);
@@ -191,7 +253,7 @@ describe("what a person does", { skip }, () => {
         // wide screens: the content starts at the rail; the animations are there with motion on and take no time without
         await withPage("/charts", async page => {
             await page.send("Emulation.setDeviceMetricsOverride", { width: 2560, height: 1200, deviceScaleFactor: 1, mobile: false });
-            await page.eval(`localStorage.setItem("athena.demo.appearance", JSON.stringify({ theme: "bridge" })); location.reload()`);
+            await reload(page, `localStorage.setItem("athena.demo.appearance", JSON.stringify({ theme: "bridge" }))`);
             await page.waitFor(`document.documentElement.dataset.theme === "bridge" && document.querySelector("#header .athena-menu-vertical") && document.querySelector(".page-title")`, { timeout: 90000 });
             const [gap, rest] = await page.eval(`(() => { const rail = document.getElementById("header").getBoundingClientRect(); const content = document.getElementById("wrapper").getBoundingClientRect(); return [content.left - rail.right, innerWidth - content.right]; })()`);
             assert.ok(gap <= 12 && rest <= 40, `gap ${gap}px, left over ${rest}px`);
@@ -550,6 +612,48 @@ describe("what a person does", { skip }, () => {
         assert.equal(await page.eval("window.__transitions"), count, "reduced: no view transition");
     }));
 
+    test("motion: the timeline is drawn where its slider is, and a sprite plays a state when asked (ATH-15)", { timeout: 240000 }, () => withPage("/motion", async page => {
+        await page.waitFor(`document.querySelector(".page-title")?.textContent === "Motion"`, { timeout: 90000 });
+        const opacity = index => page.eval(`Number(getComputedStyle(document.querySelectorAll(".motion-piece")[${index}]).opacity)`);
+        assert.equal(await opacity(2), 1, "the page opens at the end: every piece is in");
+        await page.eval(`(() => { const s = document.getElementById("motion-scrub"); s.value = "0"; s.dispatchEvent(new Event("input", { bubbles: true })); })()`);
+        assert.equal(await opacity(2), 0, "at the start the third piece waits for its turn (fill both)");
+        assert.equal(await opacity(0), 0, "and the first starts hidden");
+        // reduced motion (the tests run like that): Play jumps to the end at once, the slider follows
+        await page.eval(`[...document.querySelectorAll("button")].filter(button => button.textContent.trim() === "Play")[1].click()`);
+        await page.waitFor(`document.getElementById("motion-scrub").value === "1000"`, { timeout: 5000 });
+        // the sprites: named images, the size of three frames; under reduced motion a state shows its still frame and nothing moves
+        assert.equal(await page.eval(`document.getElementById("motion-sprite-ball").getAttribute("aria-label")`), "A bouncing ball");
+        assert.equal(await page.eval(`getComputedStyle(document.getElementById("motion-sprite-ball")).height`), "96px");
+        await page.eval(`[...document.querySelectorAll("button")].find(button => button.textContent.trim() === "Bounce").click()`);
+        assert.equal(await page.eval(`document.getElementById("motion-sprite-ball").getAnimations().length`), 0, "reduced motion: the ball stands still");
+        // with motion on it moves
+        await page.eval(`document.documentElement.dataset.motion = "full"`);
+        await page.eval(`[...document.querySelectorAll("button")].find(button => button.textContent.trim() === "Bounce").click()`);
+        await page.waitFor(`document.getElementById("motion-sprite-ball").getAnimations().length === 1`, { timeout: 5000 });
+        await page.eval(`document.documentElement.dataset.motion = "reduce"`);
+    }));
+
+    test("media: the video loads its length and captions, the keyboard works it, the audio player has no picture (ATH-50)", { timeout: 240000 }, () => withPage("/media", async page => {
+        await page.waitFor(`document.querySelector(".page-title")?.textContent === "Media"`, { timeout: 90000 });
+        await page.waitFor(`!document.querySelector("#media-video .athena-media-seek").disabled`, { timeout: 30000 });
+        assert.equal(await page.eval(`Math.round(document.querySelector("#media-video video").duration)`), 6, "the length of the video (written by make-media.mjs)");
+        assert.equal(await page.eval(`document.querySelector("#media-video .athena-media-time").textContent`), "0:00 / 0:06");
+        assert.equal(await page.eval(`[...document.querySelector("#media-video video").textTracks].map(track => track.mode).join()`), "showing,disabled", "English captions");
+        assert.ok(await page.eval(`!document.querySelector("#media-video video").hasAttribute("autoplay") && document.querySelector("#media-video video").paused`), "it does not start by itself");
+        // keys: C turns the captions off, L skips, M mutes
+        await page.eval(`document.querySelector("#media-video .athena-media-button").focus()`);
+        await page.press("c", "KeyC", 67);
+        await page.waitFor(`document.querySelector("#media-video .athena-media-captions select").value === "-1"`, { timeout: 5000 });
+        await page.press("l", "KeyL", 76);
+        await page.waitFor(`document.querySelector("#media-video video").currentTime > 5.5`, { timeout: 5000 });
+        await page.press("m", "KeyM", 77);
+        await page.waitFor(`document.querySelector("#media-video video").muted`, { timeout: 5000 });
+        assert.equal(await page.eval(`document.querySelector("#media-audio audio") !== null && !document.querySelector("#media-audio .athena-media-stage")`), true, "audio: no picture");
+        await page.waitFor(`!document.querySelector("#media-audio .athena-media-seek").disabled`, { timeout: 30000 });
+        assert.equal(await page.eval(`document.querySelector("#media-audio .athena-media-time").textContent`), "0:00 / 0:02");
+    }));
+
     test("board: a real drag moves a card, the keyboard moves one, a refused move goes back, a column folds, and the other cards keep the focus when one is added", { timeout: 240000 }, () => withPage("/board", async page => {
         await page.waitFor(`document.querySelector(".page-title")?.textContent === "Board"`, { timeout: 90000 });
         await page.waitFor(`document.querySelectorAll("#board .board-card").length === 6`);
@@ -633,7 +737,7 @@ describe("what a person does", { skip }, () => {
         // a locked widget has no handle
         assert.equal(await page.eval(`getComputedStyle(document.querySelector('#dashboard [data-widget-id="pinned"] .widget-handle')).display`), "none");
         // the layout comes back after a reload
-        await page.eval(`location.reload()`);
+        await reload(page);
         await page.waitFor(`document.querySelectorAll("#dashboard .widget").length === 6`, { timeout: 90000 });
         assert.equal(await column("hosts"), "2");
     }));

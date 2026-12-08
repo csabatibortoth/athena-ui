@@ -44,6 +44,7 @@ const pages = [
     { id: "/board", label: "Board", icon: "☷" },
     { id: "/code", label: "Code", icon: "‹›" },
     { id: "/motion", label: "Motion", icon: "↯" },
+    { id: "/media", label: "Media", icon: "▶" },
     { id: "/themes", label: "Themes", icon: "◐" },
     { id: "/about", label: "About", icon: "ⓘ" }
 ];
@@ -118,6 +119,7 @@ const router = createRouter({
         "/board": { handler: page("board"), title: "Board" },
         "/code": { handler: page("code"), title: "Code" },
         "/motion": { handler: page("motion"), title: "Motion" },
+        "/media": { handler: page("media"), title: "Media" },
         "/themes": { handler: page("themes"), title: "Themes" },
         "/about": { handler: page("about"), title: "About" },
         "/account": { handler: page("account"), title: "Account" },

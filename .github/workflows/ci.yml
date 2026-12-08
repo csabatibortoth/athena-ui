@@ -23,8 +23,11 @@ jobs:
           node-version: 24
           cache: npm
 
-      # The only dependency is TypeScript (to write and check the type definitions); the library itself has none
+      # Development dependencies only (TypeScript for the types, ESLint); the library itself has none
       - run: npm ci
+
+      - name: Lint (duplicate, undefined and unused names)
+        run: npm run lint
 
       - name: Unit tests (includes the type definitions and docs/styling.md)
         run: npm test

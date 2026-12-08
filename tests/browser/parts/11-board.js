@@ -1,5 +1,5 @@
 // Browser tests: board. Loaded by ../suite.js, run by `npm run test:browser`.
-import { test, assert, equal, tick, frame, key, type, pointer, $1, $$, A, press } from "../harness.js";
+import { test, assert, equal, tick, frame, key, $1, $$, A } from "../harness.js";
 
 /* ------------------BOARD------------------- */
 

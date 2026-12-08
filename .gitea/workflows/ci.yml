@@ -32,6 +32,8 @@ jobs:
       - name: Tool versions
         run: node --version; npm --version; chromium --version
       - run: npm ci
+      - name: Lint (duplicate, undefined and unused names)
+        run: npm run lint
       - name: Unit tests (includes the type definitions and docs/styling.md)
         run: npm test
       - name: Size budget of every entry point (scripts/size-budget.json)

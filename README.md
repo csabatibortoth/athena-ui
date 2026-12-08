@@ -4,7 +4,7 @@ A small, dependency-free UI framework written as ES modules. It ships the buildi
 charts, dialogs, menus, a router and themes, a dashboard of widgets, a Kanban board, a code editor and more. Use single components from their own
 entry points, or let one `init()` call generate the page layout (header, menu, content wrapper, footer) with its theme.
 
-Current version: **2.15.0**
+Current version: **2.16.0**
 
 [Quick start](#usage) · [**Guide**](#guide) · [API](docs/guide/api.md#api) · [Themes](docs/guide/themes-and-styling.md#themes) · [Tests](#tests) · [Release notes](#releases)
 
@@ -71,7 +71,7 @@ import { generateTable } from "athena-ui-js/table";        // or only what you u
 ```
 
 The entry points are `table`, `chart`, `dialog`, `menu`, `navigation`, `forms`, `feedback`, `components`, `inputs`, `router`, `session`, `theme`, `i18n`, `format`,
-`validation`, `motion`, `widgets`, `board`, `code`, `json-tree`, `sanitize`, `csv`, `dom` and `controls`; besides them `app` (the page layout without the components),
+`validation`, `motion`, `widgets`, `board`, `code`, `json-tree`, `media`, `sanitize`, `csv`, `dom` and `controls`; besides them `app` (the page layout without the components),
 `classic` (everything on `window`), `testing` (for your tests) and `theme-boot.js`. TypeScript definitions are included (`types/`, generated from the JSDoc with `npm run types`).
 The package has `"sideEffects"` for `classic.js`, `theme-boot.js` and CSS only, so a bundler drops everything you do not import.
 
@@ -136,7 +136,8 @@ The full guide is in **[docs/guide](docs/guide/)**, one page per area:
 | Navigation, menus and the router | [docs/guide/navigation-and-router.md](docs/guide/navigation-and-router.md) |
 | Components | [docs/guide/components.md](docs/guide/components.md) |
 | Themes and styling | [docs/guide/themes-and-styling.md](docs/guide/themes-and-styling.md) |
-| Motion | [docs/guide/motion.md](docs/guide/motion.md) |
+| Motion: animations, timelines, sprites | [docs/guide/motion.md](docs/guide/motion.md) |
+| Media: a video and audio player | [docs/guide/media.md](docs/guide/media.md) |
 | Widgets and the board | [docs/guide/widgets-and-board.md](docs/guide/widgets-and-board.md) |
 | Code: highlighting, an editor and a diff | [docs/guide/code.md](docs/guide/code.md) |
 | Foundations: safe DOM, parents and handles, names, older parts, testing | [docs/guide/foundations.md](docs/guide/foundations.md) |
@@ -205,6 +206,17 @@ tests/                      unit tests (Node) and browser tests (headless Chrome
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details
 
 ## Releases
+
+ ### 2.16.0
+
+  - **Check your screens**:
+    - **Touch screens** (`pointer: coarse`): every Athena control is at least 44 x 44 px, fields have 16 px text; with a mouse nothing changes (ATH-81). An application's own coarse-pointer rules for this can be removed.
+    - **Your CSS now wins where it did not** (ATH-83): rules that stood outside the `athena` cascade layer in 2.14.0 and 2.15.0 (among them badge tones, chips, toolbar, split, copy and secret rows, the collapsible sidebar, the scrolling table and the HTML legend) are in the layer, so an application's plain rules override them, whatever their specificity.
+    - **`createSafeBuilder` passes fewer DOM properties** (ATH-85): only `value`, `checked`, `selected`, `disabled`, the names in `attributes`, and what you list in the new `properties` option. Others are skipped with a warning.
+  - **Security** (ATH-85): `el()` checks addresses given in `prop` (`href`, `src`, `action`, `formAction`, `poster`, `cite`, and `data` on `<object>`) like those in `attrs`; an unsafe one is refused. Setting `protocol` through `prop` throws.
+  - **New**: `timeline()` and `spriteAnimation()` in `athena-ui-js/motion` (ATH-15); a video and audio player, `generateMediaPlayer` in `athena-ui-js/media` (ATH-50).
+  - **Development**: ESLint in CI (ATH-78), a fixed intermittent demo test (ATH-54), publishing to npm from the version tag (ATH-55).
+  - Size budgets: `.` 168,000, `./app` 43,500, `./motion` 14,000, `./media` 20,000 bytes gzip (the user's decisions).
 
  ### 2.15.0
 

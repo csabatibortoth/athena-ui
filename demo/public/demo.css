@@ -275,6 +275,59 @@ body {
     background: var(--athena-accent);
 }
 
+.motion-stage {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 12px;
+    padding: 16px;
+    border: 1px solid var(--athena-line);
+    border-radius: var(--athena-radius);
+    background: var(--athena-surface);
+}
+
+.motion-piece {
+    padding: 8px 16px;
+    border-radius: var(--athena-radius);
+    background: var(--athena-accent);
+    color: var(--athena-accent-fg);
+    font-weight: 600;
+}
+
+.motion-scrub {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 8px 0 12px;
+}
+
+.motion-scrub input {
+    flex: 1 1 200px;
+    max-width: 420px;
+    min-height: 44px;
+    accent-color: var(--athena-accent);
+}
+
+/* the sprites are drawn three times their size, pixel for pixel */
+.motion-sprite {
+    width: 96px;
+}
+
+/* ---- the media page ---- */
+.media-video {
+    max-width: 720px;
+}
+
+.media-audio {
+    max-width: 520px;
+}
+
+.media-keys {
+    margin: 0;
+    padding-left: 1.2em;
+}
+
 /* ---- the board page ---- */
 .demo-card-key {
     font-family: ui-monospace, Menlo, Consolas, monospace;
