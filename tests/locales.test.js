@@ -28,6 +28,7 @@ const en = {
     ...prefixed("wizard", english("libs/hephaestus/wizardGenerator/wizard.js", "const TEXTS = {"))
 };
 const placeholders = text => [...new Set(String(text).match(/\{[^}]+\}/g) ?? [])].sort().join();
+const names = text => placeholders(text).replace(/:\w+/g, "");
 
 describe("the language files", () => {
     const files = readdirSync(new URL("locales/", src)).filter(name => name.endsWith(".js"));
@@ -45,12 +46,19 @@ describe("the language files", () => {
                         if (category !== "many" || !["ca", "es", "fr", "it", "pt"].includes(code)) assert.ok(text[category] ?? (category === "other"), `${key}: the form "${category}"`);
                     }
                 }
-                for (const form of plural ? Object.values(text) : [text]) {
-                    assert.ok(form.trim(), `${key} is empty`);
-                    const wanted = placeholders(plural ? en[key].other : en[key]);
-                    if (!plural) assert.equal(placeholders(form), wanted, `${key}: placeholders`);
+                if (!plural) {
+                    assert.ok(text.trim(), `${key} is empty`);
+                    assert.equal(placeholders(text), placeholders(en[key]), `${key}: placeholders`);
+                    continue;
                 }
-                if (plural) assert.equal(placeholders(text.other), placeholders(en[key].other), `${key}: placeholders`);
+                // every plural form on its own; "one" may be {count} and the others {count:number}, so the names are compared
+                for (const [category, form] of Object.entries(text)) {
+                    assert.ok(form.trim(), `${key}.${category} is empty`);
+                    const found = names(form);
+                    // a "zero" that says it in words ("No cards") needs no number, as in English
+                    if (category === "zero" && en[key].zero && !found) continue;
+                    assert.equal(found, names(en[key].other), `${key}.${category}: placeholders`);
+                }
             }
         });
     }
