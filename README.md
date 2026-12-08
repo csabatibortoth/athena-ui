@@ -4,7 +4,7 @@ A small, dependency-free UI framework written as ES modules. It ships the buildi
 charts, dialogs, menus, a router and themes, a dashboard of widgets, a Kanban board, a code editor and more. Use single components from their own
 entry points, or let one `init()` call generate the page layout (header, menu, content wrapper, footer) with its theme.
 
-Current version: **2.17.0**
+Current version: **2.17.1**
 
 [Quick start](#usage) · [**Guide**](#guide) · [API](docs/guide/api.md#api) · [Themes](docs/guide/themes-and-styling.md#themes) · [Tests](#tests) · [Release notes](#releases)
 
@@ -207,6 +207,13 @@ tests/                      unit tests (Node) and browser tests (headless Chrome
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details
 
 ## Releases
+
+ ### 2.17.1
+
+  - **Fixed** (ATH-89): a dialog that may refuse to close (`dismissible: false` or `beforeClose`, so also a wizard dialog while it saves) stays open when Escape is pressed again.
+  - **Behaviour change**: calling `element.close()` yourself on such a dialog now opens it again; close it with the `close()` of its handle.
+  - **Fixed** (ATH-91): a page transition that a newer one interrupts no longer leaves an uncaught "Transition was skipped" error.
+  - **Demo**: a new theme, Olympus, in the old Greek style (ATH-90).
 
  ### 2.17.0
 
