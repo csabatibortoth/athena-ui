@@ -70,7 +70,7 @@ export function timelinePosition(at, previous, labels) {
  * @param {number} [options.repeat=0] how many more times it plays after the first (Infinity: until paused or cancelled)
  * @param {number} [options.rate=1] the speed (2: twice as fast)
  * @param {boolean} [options.commit=false] when it ends, write the end states to the elements and drop the animations
- * @param {AbortSignal} [options.signal] cancels it
+ * @param {AbortSignal} [options.signal] cancels it, for good: once aborted (also before the timeline is made) it does not play or draw again
  */
 export function timeline({ onUpdate, repeat = 0, rate = 1, commit = false, signal } = {}) {
     const steps = [];
@@ -180,6 +180,7 @@ export function timeline({ onUpdate, repeat = 0, rate = 1, commit = false, signa
     }
 
     function start() {
+        if (signal?.aborted) return done;
         if (settle == null) done = new Promise(resolve => { settle = resolve; });
         const total = length();
         if (prefersReducedMotion() || total <= 0) {
@@ -266,6 +267,7 @@ export function timeline({ onUpdate, repeat = 0, rate = 1, commit = false, signa
 
         /** Goes to a time in ms or to a label, and draws it there. It keeps playing if it was playing. */
         seek(to) {
+            if (signal?.aborted) return handle;
             const total = length();
             time = clamp(typeof to === "number" ? to : timelinePosition(to, undefined, labels), 0, total);
             render();
@@ -389,24 +391,29 @@ export function spriteAnimation(target, options = {}) {
     let rows = Math.max(1, Math.floor(options.rows ?? Math.floor(highest / cols) + 1));
     let destroyed = false;
 
-    // What we add, so destroy() takes away only that
-    const added = [];
-    const setProperty = (name, value) => { element.style.setProperty(name, value); added.push(name); };
-    element.classList.add("athena-sprite");
-    if (pixelated) element.classList.add("athena-sprite-pixelated");
+    // What was there before we change it, so destroy() puts it back
+    const before = new Map();
+    const setProperty = (name, value) => {
+        if (!before.has(name)) before.set(name, [element.style.getPropertyValue(name), element.style.getPropertyPriority(name)]);
+        element.style.setProperty(name, value);
+    };
+    const classes = ["athena-sprite", ...(pixelated ? ["athena-sprite-pixelated"] : [])].filter(name => !element.classList.contains(name));
+    element.classList.add(...classes);
     if (image) setProperty("--athena-sprite-image", cssUrl(image));
     setProperty("--athena-sprite-columns", String(cols));
     setProperty("--athena-sprite-rows", String(rows));
     setProperty("--athena-sprite-ratio", `${frameWidth} / ${frameHeight}`);
     setProperty("--athena-sprite-width", `${frameWidth}px`);
-    const ariaAdded = [];
+    const attributes = new Map();
+    const setAttribute = (name, value) => {
+        attributes.set(name, element.getAttribute(name));
+        element.setAttribute(name, value);
+    };
     if (label) {
-        if (!element.hasAttribute("role")) { element.setAttribute("role", "img"); ariaAdded.push("role"); }
-        element.setAttribute("aria-label", label);
-        ariaAdded.push("aria-label");
+        if (!element.hasAttribute("role")) setAttribute("role", "img");
+        setAttribute("aria-label", label);
     } else if (!element.hasAttribute("aria-hidden") && !element.hasAttribute("aria-label")) {
-        element.setAttribute("aria-hidden", "true");
-        ariaAdded.push("aria-hidden");
+        setAttribute("aria-hidden", "true");
     }
 
     let current = options.state in states ? options.state : Object.keys(states)[0];
@@ -418,9 +425,8 @@ export function spriteAnimation(target, options = {}) {
     const show = frame => {
         shown = frame;
         const [x, y] = spriteFramePosition(frame, cols, rows).split(" ");
-        element.style.setProperty("--athena-sprite-x", x);
-        element.style.setProperty("--athena-sprite-y", y);
-        if (!added.includes("--athena-sprite-x")) added.push("--athena-sprite-x", "--athena-sprite-y");
+        setProperty("--athena-sprite-x", x);
+        setProperty("--athena-sprite-y", y);
     };
     const stillFrame = state => (Number.isInteger(state.still) ? state.still : state.frames[0]);
     const end = () => {
@@ -548,15 +554,18 @@ export function spriteAnimation(target, options = {}) {
         /** The frame shown when it is not moving (the last one shown by stop, showFrame or a state that ended). */
         get frame() { return shown; },
 
-        /** Stops it and takes away what it added to the element (the class, the properties, the ARIA it set). The element stays. */
+        /** Stops it and gives the element back the classes, properties and ARIA it had before. The element stays. */
         destroy() {
             destroyed = true;
             stopWatching();
             drop();
             end();
-            element.classList.remove("athena-sprite", "athena-sprite-pixelated");
-            for (const name of added) element.style.removeProperty(name);
-            for (const name of ariaAdded) element.removeAttribute(name);
+            element.classList.remove(...classes);
+            for (const [name, [value, priority]] of before) element.style.setProperty(name, value, priority);      // "" removes it
+            for (const [name, value] of attributes) {
+                if (value === null) element.removeAttribute(name);
+                else element.setAttribute(name, value);
+            }
         }
     };
 }

@@ -137,6 +137,26 @@ test("timeline: under reduced motion play() jumps to the end at once; commit wri
     });
 });
 
+test("timeline: an aborted signal keeps it cancelled, also one aborted before it was made", async () => {
+    await withMotion(async () => {
+        const early = new AbortController();
+        early.abort();
+        const late = new AbortController();
+        for (const controller of [early, late]) {
+            const node = box();
+            let calls = 0;
+            const tl = M.timeline({ signal: controller.signal }).add(node, [{ opacity: 0 }, { opacity: 1 }], { duration: 60 }).add(() => calls++, { duration: 60 });
+            controller.abort();
+            await tl.play();
+            await tl.reverse();
+            tl.seek(30);
+            assert(!tl.playing, "it does not play");
+            equal(calls, 0, "no callback");
+            equal(node.getAnimations().length, 0, "no animation");
+        }
+    });
+});
+
 test("timeline: turning reduced motion on while it plays jumps to the end; a bad target throws", async () => {
     await withMotion(async () => {
         let last = null;
@@ -192,6 +212,25 @@ test("sprite: sizes itself from the frame, names itself, and stands still under 
     sprite.destroy();
     assert(!node.classList.contains("athena-sprite") && !node.hasAttribute("role") && !node.hasAttribute("aria-label"), "destroy takes away what it added");
     equal(node.style.length, 0, "and its properties");
+});
+
+test("sprite: destroy() gives back what the element had before", () => {
+    const node = box();
+    node.classList.add("athena-sprite", "mine");
+    node.setAttribute("aria-label", "My own name");
+    node.style.setProperty("--athena-sprite-width", "64px", "important");
+    node.style.setProperty("--athena-sprite-x", "50%");
+    const sprite = M.spriteAnimation(node, { ...SHEET, label: "A ball", pixelated: true });
+    equal(node.getAttribute("aria-label"), "A ball");
+    sprite.showFrame(3);
+    sprite.destroy();
+    equal(node.className, "tl-box athena-sprite mine", "its own classes stay");
+    equal(node.getAttribute("aria-label"), "My own name");
+    assert(!node.hasAttribute("role"), "the added role is gone");
+    equal(node.style.getPropertyValue("--athena-sprite-width"), "64px");
+    equal(node.style.getPropertyPriority("--athena-sprite-width"), "important");
+    equal(node.style.getPropertyValue("--athena-sprite-x"), "50%");
+    equal(node.style.length, 2, "nothing else is left");
 });
 
 test("sprite: plays a looping state, pauses, stops; a state that does not loop resolves on its last frame; reduced motion stops it", async () => {
@@ -394,6 +433,18 @@ test("media: a missing file shows an error; an unsafe address is refused; audio 
     assert(!$1(".athena-media-captions", audio.element), "no captions control (audio does not show cues)");
     assert(!$1("[aria-keyshortcuts=f]", audio.element), "no full screen");
     audio.destroy();
+});
+
+test("media: speeds without 1 still show the speed that plays", () => {
+    for (const [speeds, offered] of [[[0.5, 2], "0.5,1,2"], [[1.5, 2], "1,1.5,2"], [[0.5, 0.75], "0.5,0.75,1"]]) {
+        const player = P.generateMediaPlayer({ parent: "wrapper", type: "audio", src: "./assets/tone.wav", speeds });
+        const select = $1(".athena-media-select", player.element);
+        equal([...select.options].map(option => option.value).join(), offered);
+        equal(select.value, "1", "the shown speed");
+        equal(player.media.playbackRate, 1, "is the playing one");
+        equal(speeds.length, 2, "the caller's list is not changed");
+        player.destroy();
+    }
 });
 
 test("media: update() changes the content; the controls are 44 px; a narrow player puts the seek slider on its own row", async () => {

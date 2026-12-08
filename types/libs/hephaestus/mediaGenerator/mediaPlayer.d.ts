@@ -37,7 +37,7 @@ export function formatMediaTime(seconds: number): string;
  * @param {boolean} [options.loop=false]
  * @param {boolean} [options.muted=false]
  * @param {"anonymous"|"use-credentials"} [options.crossOrigin] needed for tracks or media from another origin
- * @param {number[]} [options.speeds] the speeds offered (default 0.5 to 2); an empty list hides the control
+ * @param {number[]} [options.speeds] the speeds offered (default 0.5 to 2; 1 is always among them); an empty list hides the control
  * @param {string} [options.class]
  * @param {(error: MediaError|null) => void} [options.onError] when the media cannot be played
  * @returns {{element: HTMLElement, media: HTMLMediaElement, play: () => Promise<boolean>, pause: () => void, toggle: () => void,

@@ -120,7 +120,7 @@ const STEP = 5;         // the arrow keys
  * @param {boolean} [options.loop=false]
  * @param {boolean} [options.muted=false]
  * @param {"anonymous"|"use-credentials"} [options.crossOrigin] needed for tracks or media from another origin
- * @param {number[]} [options.speeds] the speeds offered (default 0.5 to 2); an empty list hides the control
+ * @param {number[]} [options.speeds] the speeds offered (default 0.5 to 2; 1 is always among them); an empty list hides the control
  * @param {string} [options.class]
  * @param {(error: MediaError|null) => void} [options.onError] when the media cannot be played
  * @returns {{element: HTMLElement, media: HTMLMediaElement, play: () => Promise<boolean>, pause: () => void, toggle: () => void,
@@ -161,8 +161,10 @@ export function generateMediaPlayer(options = {}) {
     const bar = el("div", { class: "athena-media-bar" }, playButton, seek, time, muteButton, volume);
 
     let speed = null;
-    const speeds = Array.isArray(settings.speeds) ? settings.speeds.filter(value => value > 0) : SPEEDS;
+    const speeds = Array.isArray(settings.speeds) ? settings.speeds.filter(value => value > 0) : [...SPEEDS];
     if (speeds.length) {
+        // the media starts at 1: it is offered, so the select never shows another speed than the one that plays
+        if (!speeds.includes(1)) speeds.splice(speeds.filter(value => value < 1).length, 0, 1);
         speed = el("select", { class: "athena-media-select", attrs: { "aria-label": translate("media.speed") }, on: { change: () => handle.setRate(Number(speed.value)) } },
             speeds.map(value => el("option", { attrs: { value }, prop: { selected: value === 1 }, text: `${value}×` })));
         bar.append(speed);

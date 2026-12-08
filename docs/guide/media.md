@@ -20,7 +20,7 @@ player.update({ sources: [...], tracks: [] });     // new content: it stops and 
 player.destroy();                                   // stops the download and removes it
 ```
 
-- **Controls**: play / pause, a seek slider with the time, mute and volume, speed (`speeds`, default 0.5 to 2; `[]` hides it), captions (a toggle for one track, a select for
+- **Controls**: play / pause, a seek slider with the time, mute and volume, speed (`speeds`, default 0.5 to 2, normal speed 1 is always offered; `[]` hides it), captions (a toggle for one track, a select for
   several), picture in picture and full screen where the browser has them (a phone without element full screen gets its own video player). Audio has no picture, no
   captions control (audio shows no cues: put a transcript next to it), no full screen.
 - **It never starts by itself**: there is no autoplay option. `play()` resolves with `false` when the browser refuses (a policy on sound), and throws nothing.

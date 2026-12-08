@@ -31,7 +31,7 @@ export function timelinePosition(at: number | string | undefined, previous: {
  * @param {number} [options.repeat=0] how many more times it plays after the first (Infinity: until paused or cancelled)
  * @param {number} [options.rate=1] the speed (2: twice as fast)
  * @param {boolean} [options.commit=false] when it ends, write the end states to the elements and drop the animations
- * @param {AbortSignal} [options.signal] cancels it
+ * @param {AbortSignal} [options.signal] cancels it, for good: once aborted (also before the timeline is made) it does not play or draw again
  */
 export function timeline({ onUpdate, repeat, rate, commit, signal }?: {
     onUpdate?: (state: {
@@ -182,6 +182,6 @@ export function spriteAnimation(target: Element | string, options?: {
     readonly playing: boolean;
     /** The frame shown when it is not moving (the last one shown by stop, showFrame or a state that ended). */
     readonly frame: any;
-    /** Stops it and takes away what it added to the element (the class, the properties, the ARIA it set). The element stays. */
+    /** Stops it and gives the element back the classes, properties and ARIA it had before. The element stays. */
     destroy(): void;
 };
