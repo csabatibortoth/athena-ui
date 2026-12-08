@@ -27,4 +27,4 @@ const values = await showWizardDialog({ title: "Add a host", steps });   // null
 - **Review**: `summary: true` adds a last step with every answer (passwords are hidden).
 - **Dialog**: `showWizardDialog` asks before it throws away what was entered.
 - **Accessibility**: the current step has `aria-current="step"`, a new step moves the focus to its title, and done and skipped steps are told by a sign and a text, not by colour alone. In a narrow place the list shows the numbers only.
-- **Texts**: English and Hungarian; change or add them with `addMessages(locale, { "wizard.next": "..." })`.
+- **Texts**: English and Hungarian are built in and `athena-ui-js/locales/*` has the other European languages ([Translations](applications.md#translations)); change or add them with `addMessages(locale, { "wizard.next": "..." })`.

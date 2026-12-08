@@ -34,7 +34,7 @@ player.destroy();                                   // stops the download and re
 - **Addresses** (`src`, `sources`, `tracks`, `poster`) are http(s), or paths that start with `/`, `./` or `../`: a bare `media/a.webm` is refused, like every address
   in Athena's `el()`. The page's Content-Security-Policy needs `media-src` for the media and the tracks (`media-src 'self'` for your own files), `img-src` for the poster.
   Seeking needs a server that answers Range requests.
-- **Texts**: English and Hungarian are built in; `addMessages(locale, { "media.play": "…" })` changes or translates them (the keys are `media.*`, see the source).
+- **Texts**: English and Hungarian are built in, `athena-ui-js/locales/*` has the other European languages ([Translations](applications.md#translations)); `addMessages(locale, { "media.play": "…" })` changes or translates them (the keys are `media.*`, see the source).
 - **Styling**: the classes `athena-media-*` and the state classes `is-playing`, `is-paused`, `is-waiting`, `is-started`, `is-ended`, `is-fullscreen`, `has-error`
   (see [styling.md](../styling.md)).
 
