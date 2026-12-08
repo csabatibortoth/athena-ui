@@ -40,6 +40,12 @@ async function withPage(route, body) {
         await page.close();
     }
 }
+// location.reload() returns before the new document exists: the old one can still answer a waitFor, and in between there is no
+// documentElement at all. So mark the old page and wait until a new, complete one has taken its place (ATH-54).
+const reload = async (page, before = "") => {
+    await page.eval(`window.__stale = true; ${before}; location.reload()`);
+    await page.waitFor(`!window.__stale && document.readyState === "complete"`, { timeout: 90000 });
+};
 const title = page => page.eval(`document.querySelector(".page-title")?.textContent`);
 
 describe("every page draws, without a single error, under the strict policy", { skip }, () => {
@@ -211,7 +217,7 @@ describe("what a person does", { skip }, () => {
         for (const mode of ["dark", "light"]) {
             await withPage("/about", async page => {
                 await page.send("Emulation.setDeviceMetricsOverride", { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
-                await page.eval(`localStorage.setItem("athena.demo.appearance", JSON.stringify({ theme: "bridge", mode: "${mode}" })); location.reload()`);
+                await reload(page, `localStorage.setItem("athena.demo.appearance", JSON.stringify({ theme: "bridge", mode: "${mode}" }))`);
                 await page.waitFor(`document.documentElement.dataset.theme === "bridge" && document.querySelector("#header .athena-menu-vertical .menu-control.is-active")`, { timeout: 90000 });
                 const [first, second] = await page.eval(`[...document.querySelectorAll("#header .athena-menu-list > li > .menu-control")].slice(0, 2).map(node => node.getBoundingClientRect().top)`);
                 assert.ok(second > first, "the items are below each other");
@@ -237,7 +243,7 @@ describe("what a person does", { skip }, () => {
             const choose = value => page.eval(`[...document.querySelectorAll(".theme-picker input")].find(input => input.value === "${value}").click()`);
             await choose("bridge");
             await page.waitFor(`document.documentElement.dataset.theme === "bridge" && document.documentElement.dataset.mode === "dark"`);
-            await page.eval(`location.reload()`);
+            await reload(page);
             await page.waitFor(`document.documentElement.dataset.theme === "bridge" && document.documentElement.dataset.mode === "dark" && document.querySelector(".theme-picker")`, { timeout: 90000 });
             await choose("athena");
             await page.waitFor(`document.documentElement.dataset.mode === "light"`);
@@ -248,7 +254,7 @@ describe("what a person does", { skip }, () => {
         // wide screens: the content starts at the rail; the animations are there with motion on and take no time without
         await withPage("/charts", async page => {
             await page.send("Emulation.setDeviceMetricsOverride", { width: 2560, height: 1200, deviceScaleFactor: 1, mobile: false });
-            await page.eval(`localStorage.setItem("athena.demo.appearance", JSON.stringify({ theme: "bridge" })); location.reload()`);
+            await reload(page, `localStorage.setItem("athena.demo.appearance", JSON.stringify({ theme: "bridge" }))`);
             await page.waitFor(`document.documentElement.dataset.theme === "bridge" && document.querySelector("#header .athena-menu-vertical") && document.querySelector(".page-title")`, { timeout: 90000 });
             const [gap, rest] = await page.eval(`(() => { const rail = document.getElementById("header").getBoundingClientRect(); const content = document.getElementById("wrapper").getBoundingClientRect(); return [content.left - rail.right, innerWidth - content.right]; })()`);
             assert.ok(gap <= 12 && rest <= 40, `gap ${gap}px, left over ${rest}px`);
@@ -732,7 +738,7 @@ describe("what a person does", { skip }, () => {
         // a locked widget has no handle
         assert.equal(await page.eval(`getComputedStyle(document.querySelector('#dashboard [data-widget-id="pinned"] .widget-handle')).display`), "none");
         // the layout comes back after a reload
-        await page.eval(`location.reload()`);
+        await reload(page);
         await page.waitFor(`document.querySelectorAll("#dashboard .widget").length === 6`, { timeout: 90000 });
         assert.equal(await column("hosts"), "2");
     }));
