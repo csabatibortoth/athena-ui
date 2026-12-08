@@ -6,7 +6,7 @@ Part of the [Athena UI guide](../../README.md#guide). Current version: see the [
 
 `el(tag, { class, id, text, attrs, on, prop }, ...children)` is the way Athena builds its own pages, and it is exported. Strings are only ever inserted as **text**, children can be
 nested lists, listeners have to be functions, and `on*` attributes, `style` and `srcdoc`, unsafe addresses (`javascript:`, `data:`) in `href` / `src` / `action`, and properties that
-parse HTML (`innerHTML`) are refused. `createSafeBuilder({ tags: [...], attributes: [...] })` returns an `el` that only allows what is on your lists, for pages built from data you
+parse HTML (`innerHTML`) are refused. Addresses are checked in `prop` too. `createSafeBuilder({ tags: [...], attributes: [...] })` returns an `el` that only allows what is on your lists, for pages built from data you
 do not control (a plugin API).
 
 ## Moved into Athena: HTMLElementGenerator and HTMLControlGenerator

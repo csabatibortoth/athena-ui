@@ -200,6 +200,40 @@ test("createSafeBuilder: only the allowed tags and attributes get through", asyn
     }
 });
 
+test("el and createSafeBuilder: DOM properties can not carry unsafe addresses (ATH-85)", async t => {
+    const JSDOM = await findJsdom();
+    if (!JSDOM) return t.skip("no jsdom found");
+    const dom = installDom(JSDOM);
+    const warn = console.warn;
+    console.warn = () => {};
+    try {
+        const { el, createSafeBuilder } = await import("../src/libs/core/dom.js");
+        for (const bad of ["javascript:alert(1)", "java\tscript:alert(1)", "data:text/html,x"]) {
+            for (const [tag, name, attribute] of [["a", "href", "href"], ["iframe", "src", "src"], ["form", "action", "action"],
+                ["button", "formAction", "formaction"], ["video", "poster", "poster"], ["object", "data", "data"]]) {
+                assert.equal(el(tag, { prop: { [name]: bad } }).getAttribute(attribute), null, `${tag}.${name} = ${bad}`);
+            }
+        }
+        // a value that changes between the check and the assignment
+        let reads = 0;
+        const shifty = { toString: () => (reads++ ? "javascript:alert(1)" : "#ok") };
+        assert.equal(el("a", { prop: { href: shifty } }).getAttribute("href"), "#ok");
+        // "mailto:..." could be turned into "javascript:..." afterwards
+        assert.throws(() => el("a", { prop: { href: "mailto:alert(1)", protocol: "javascript" } }), TypeError);
+        assert.equal(el("a", { prop: { href: "/docs" } }).getAttribute("href"), "/docs");
+        assert.deepEqual(el("div", { prop: { data: [1, 2] } }).data, [1, 2], "data is only an address on <object>");
+
+        const h = createSafeBuilder({ attributes: ["href"] });
+        assert.equal(h("a", { prop: { href: "javascript:alert(1)" } }).getAttribute("href"), null);
+        assert.equal(h("a", { prop: { title: "no" } }).title, "", "a property that is not on a list is skipped");
+        assert.equal(h("input", { prop: { value: "v", checked: true, disabled: true } }).value, "v");
+        assert.equal(createSafeBuilder({ properties: ["title"] })("a", { prop: { title: "yes" } }).title, "yes");
+    } finally {
+        console.warn = warn;
+        dom.uninstall();
+    }
+});
+
 test("HTMLElementGenerator and HTMLControlGenerator work from Athena without jQuery", async t => {
     const JSDOM = await findJsdom();
     if (!JSDOM) return t.skip("no jsdom found");

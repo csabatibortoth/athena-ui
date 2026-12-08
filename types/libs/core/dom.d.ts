@@ -57,19 +57,21 @@ export function asHandle(handle: any, { element, also }?: {
     element?: any;
 }): any;
 /**
- * A stricter el(): only the tags and attributes on your lists are allowed, everything else is refused (a tag throws, an attribute is
- * skipped with a warning). For pages that are built from data you do not control, such as a plugin API. The refusals of el() still apply.
+ * A stricter el(): only the tags, attributes and DOM properties on your lists are allowed, everything else is refused (a tag throws, an
+ * attribute or property is skipped with a warning). For pages that are built from data you do not control, such as a plugin API. The refusals of el() still apply.
  *
  * @param {object} allow
  * @param {string[]} [allow.tags] allowed tag names (default: any)
  * @param {string[]} allow.attributes allowed attribute names, lower case: ["class", "title", "href"]
  * @param {boolean} [allow.dataAndAria=true] data-* and aria-* attributes are allowed too
+ * @param {string[]} [allow.properties] allowed DOM properties, besides the names in `attributes` (default: value, checked, selected, disabled)
  * @returns {typeof el}
  */
-export function createSafeBuilder({ tags, attributes, dataAndAria }?: {
+export function createSafeBuilder({ tags, attributes, dataAndAria, properties }?: {
     tags?: string[];
     attributes: string[];
     dataAndAria?: boolean;
+    properties?: string[];
 }): typeof el;
 export function uid(prefix?: string): string;
 export function cx(...classes: any[]): string;
