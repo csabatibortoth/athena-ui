@@ -4396,4 +4396,167 @@ a.stat-link {
         overflow-wrap: anywhere;
     }
 }
+
+    /* Wizard */
+    .athena-wizard {
+        container-type: inline-size;
+        text-align: left;
+    }
+
+    .athena-wizard-steps {
+        display: flex;
+        gap: 8px;
+        margin: 0 0 16px;
+        padding: 0;
+        list-style: none;
+    }
+
+    .athena-wizard-step {
+        flex: 1 1 0;
+        min-width: 0;
+        border-top: 3px solid var(--athena-line);
+    }
+
+    .athena-wizard-step.is-current,
+    .athena-wizard-step.is-completed {
+        border-top-color: var(--athena-accent);
+    }
+
+    .athena-wizard-step button {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+        min-height: 44px;
+        padding: 6px 0;
+        border: 0;
+        background: none;
+        color: inherit;
+        font: inherit;
+        text-align: left;
+        cursor: pointer;
+    }
+
+    .athena-wizard-step button:disabled {
+        color: var(--athena-muted);
+        cursor: default;
+    }
+
+    .athena-wizard-step.is-current button {
+        font-weight: 700;
+        cursor: default;
+    }
+
+    .athena-wizard-number {
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        box-sizing: border-box;
+        width: 28px;
+        height: 28px;
+        border: 2px solid currentColor;
+        border-radius: 50%;
+        font-size: 0.875em;
+    }
+
+    .is-current .athena-wizard-number {
+        border-color: var(--athena-accent);
+        background: var(--athena-accent);
+        color: var(--athena-accent-fg);
+    }
+
+    .athena-wizard-name {
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .athena-wizard-position {
+        margin: 0;
+        color: var(--athena-muted);
+        font-size: 0.875em;
+    }
+
+    .athena-wizard-title {
+        margin: 4px 0 8px;
+    }
+
+    .athena-wizard .athena-form {
+        max-width: none;
+    }
+
+    .athena-wizard .form-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .athena-wizard .form-actions [type="submit"] {
+        margin-inline-start: auto;
+    }
+
+    .athena-wizard .form-actions [hidden] {
+        display: none;
+    }
+
+    .athena-wizard-review {
+        border-bottom: 1px solid var(--athena-line);
+        padding-block: 8px;
+    }
+
+    .athena-wizard-review-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+    }
+
+    .athena-wizard-review-head > :first-child {
+        margin: 0;
+    }
+
+    .athena-wizard-review dl {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+        gap: 4px 16px;
+        margin: 4px 0;
+    }
+
+    .athena-wizard-review dt {
+        color: var(--athena-muted);
+    }
+
+    .athena-wizard-review dd {
+        margin: 0;
+        overflow-wrap: anywhere;
+    }
+
+    /* narrow: the numbers only; the title of the step is the heading under them (the names stay for screen readers) */
+    @container (max-width: 480px) {
+        .athena-wizard-step button {
+            justify-content: center;
+        }
+
+        .athena-wizard-name {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+            white-space: nowrap;
+        }
+
+        .athena-wizard-step {
+            position: relative;
+        }
+
+        .athena-wizard-review dl {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .athena-wizard-review dd {
+            margin-bottom: 8px;
+        }
+    }
 }

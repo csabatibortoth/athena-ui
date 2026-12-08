@@ -6,7 +6,7 @@
 export const BORDERED_CLASS = "default-cointainer-bordered";
 
 export const defaults = Object.freeze({
-    version: "2.16.0",
+    version: "2.17.0",
     container_class: "container",
     header_class: "header-container",
     header_menu_class: "header-menu menu",

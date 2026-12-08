@@ -21,7 +21,7 @@ const TEXTS = {
         captionsOffNow: "Captions off", pip: "Picture in picture", exitPip: "Leave picture in picture", fullscreen: "Full screen",
         exitFullscreen: "Leave full screen", error: "This media cannot be played.", playing: "Playing", paused: "Paused", ended: "Ended",
         mutedNow: "Muted", unmutedNow: "Sound on", speedNow: "Speed {rate}×",
-        keys: "Keys: Space or K plays and pauses, J and L skip 10 seconds, the arrows skip 5 seconds and change the volume, M mutes, C turns the captions on and off, F goes full screen."
+        keys: "Keys: Space or K plays and pauses, J and L skip 10 seconds, the left and right arrows skip 5 seconds, the up and down arrows change the volume, M turns sound off or back on, C turns the captions on and off, F goes full screen."
     },
     hu: {
         videoPlayer: "Videólejátszó", audioPlayer: "Hanglejátszó", play: "Lejátszás", pause: "Szünet", seek: "Tekerés", time: "{current}, összesen {total}", live: "élő",
@@ -29,7 +29,7 @@ const TEXTS = {
         captionsOffNow: "Feliratok kikapcsolva", pip: "Kép a képben", exitPip: "Kilépés a kép a képben módból", fullscreen: "Teljes képernyő",
         exitFullscreen: "Kilépés a teljes képernyőből", error: "Ez a média nem játszható le.", playing: "Lejátszás", paused: "Szüneteltetve", ended: "Vége",
         mutedNow: "Némítva", unmutedNow: "Hang bekapcsolva", speedNow: "Sebesség: {rate}×",
-        keys: "Billentyűk: a szóköz vagy a K elindítja és megállítja, a J és az L 10 másodpercet ugrik, a nyilak 5 másodpercet ugranak és a hangerőt állítják, az M némít, a C a feliratokat kapcsolja, az F teljes képernyőre vált."
+        keys: "Billentyűk: a szóköz vagy a K elindítja és megállítja, a J és az L 10 másodpercet ugrik, a bal és a jobb nyíl 5 másodpercet ugrik, a fel és a le nyíl a hangerőt állítja, az M ki- vagy bekapcsolja a hangot, a C a feliratokat kapcsolja, az F teljes képernyőre vált."
     }
 };
 

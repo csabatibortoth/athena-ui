@@ -90,7 +90,7 @@ test("code: the diff view shows added and removed lines, hides long unchanged pa
     equal($$(".code-diff-cell.is-added", view.element).length, 1);
     equal($$(".code-diff-cell.is-removed", view.element).length, 2);
     assert($$(".code-diff-skip", view.element).length === 2, "unchanged lines before and after are folded");
-    assert($1(".code-diff-skip", view.element).textContent.includes("unchanged"));
+    assert($1(".code-diff-skip", view.element).textContent.includes("Unchanged"));
     assert($1(".code-diff-cell.is-added .athena-visually-hidden", view.element).textContent.includes("added"), "a screen reader is told");
     $1(".code-diff-skip", view.element).click();
     equal($$(".code-diff-skip", view.element).length, 0, "everything is shown after the click");

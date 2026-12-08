@@ -73,8 +73,15 @@ and let the server enforce authorization; a server set `HttpOnly` cookie is the 
 init({ config: { locale: "hu" } });       // English and Hungarian are included
 setLocale("en");                          // switch at runtime, texts of new components follow
 addMessages("de", { login: "Anmelden", "validation.required": "Pflichtfeld" });
+
+// a whole language: one file each, loaded only when you import it
+const { default: fr } = await import("athena-ui-js/locales/fr");
+addMessages("fr", fr);
+setLocale("fr");
 translate("login");
 ```
+
+English and Hungarian are built in. `athena-ui-js/locales/` has `be`, `bg`, `bs`, `ca`, `cnr`, `cs`, `cy`, `da`, `de`, `el`, `es`, `et`, `eu`, `fi`, `fr`, `ga`, `gl`, `hr`, `is`, `it`, `lt`, `lv`, `mk`, `mt`, `nb`, `nl`, `pl`, `pt` (European Portuguese), `ro`, `ru`, `sk`, `sl`, `sq`, `sr` (Latin script), `sv`, `tr`, `uk`. They have not yet been checked by native speakers.
 
 Missing texts fall back to English. See `src/libs/core/i18n.js` for all keys.
 
