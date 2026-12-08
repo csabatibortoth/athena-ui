@@ -65,6 +65,15 @@ html[data-theme="olympus"] :is(.page-title, .demo-block > h2, .demo-brand) { fon
 html[data-theme="olympus"] #header { padding-bottom: 20px; background: var(--olympus-meander) left bottom / auto 18px repeat-x var(--athena-surface); }
 html[data-theme="olympus"] .demo-footer { padding-top: 84px; border-top: 0; background: var(--olympus-colonnade) center top / auto 70px repeat-x; }
 
+/* the bar of the menu stays on one line from 1280 pixels, as in Studio: no icons, and a smaller type on laptops */
+html[data-theme="olympus"] #header { flex-wrap: nowrap; gap: 8px; }
+html[data-theme="olympus"] #header .athena-menu { min-width: 0; }
+html[data-theme="olympus"] .demo-brand { white-space: nowrap; }
+@media (min-width: 701px) {
+    html[data-theme="olympus"] #header .athena-menu:not(.is-tabs) .menu-icon { display: none; }
+    html[data-theme="olympus"] #header .athena-menu:not(.is-tabs) .menu-control { padding-inline: clamp(5px, 0.45vw, 9px); font-size: clamp(0.875rem, 1vw, 1rem); }
+}
+
 /* the emblem of the god of the page, and a line about it: decoration, not read aloud */
 html[data-theme="olympus"] .page-title::before {
     content: "";
