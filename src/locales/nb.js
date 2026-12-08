@@ -139,7 +139,7 @@ export default {
     "selectAll": "Velg alle",
     "search": "Søk...",
     "noResults": "Ingen resultater",
-    "dropFiles": "Slipp filer her, eller klikk for å bla",
+    "dropFiles": "Slipp filer her, eller klikk for å velge filer",
     "validation.required": "Dette feltet er obligatorisk.",
     "validation.email": "Oppgi en gyldig e-postadresse.",
     "validation.minLength": { one: "Skriv inn minst {min} tegn.", other: "Skriv inn minst {min} tegn." },

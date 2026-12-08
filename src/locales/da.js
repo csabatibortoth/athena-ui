@@ -174,7 +174,7 @@ export default {
     "rt.unlink": "Fjern link",
     "rt.clear": "Ryd formatering",
     "rt.undo": "Fortryd",
-    "rt.redo": "Annuller Fortryd",
+    "rt.redo": "Gentag",
     "rt.linkPrompt": "Linkadresse",
     "rt.source": "HTML-kilde",
     "media.videoPlayer": "Videoafspiller",

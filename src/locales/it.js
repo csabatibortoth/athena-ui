@@ -174,7 +174,7 @@ export default {
     "rt.unlink": "Rimuovi collegamento",
     "rt.clear": "Cancella formattazione",
     "rt.undo": "Annulla",
-    "rt.redo": "Ripeti",
+    "rt.redo": "Ripristina",
     "rt.linkPrompt": "Indirizzo del collegamento",
     "rt.source": "Sorgente HTML",
     "media.videoPlayer": "Lettore video",

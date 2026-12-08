@@ -69,7 +69,7 @@ export default {
     "code.replaceOne": "Reemplazar",
     "code.replaceAll": "Reemplazar todo",
     "code.close": "Cerrar",
-    "code.matchCase": "Distinguir mayúsculas",
+    "code.matchCase": "Distinguir mayúsculas y minúsculas",
     "code.useRegex": "Expresión regular",
     "code.matches": "{current} de {total}",
     "code.noMatches": "Sin coincidencias",

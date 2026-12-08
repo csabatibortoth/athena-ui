@@ -139,7 +139,7 @@ export default {
     "selectAll": "Selecionar tudo",
     "search": "Pesquisar...",
     "noResults": "Sem resultados",
-    "dropFiles": "Largue ficheiros aqui ou clique para procurar",
+    "dropFiles": "Largue os ficheiros aqui ou clique para os selecionar",
     "validation.required": "Este campo é obrigatório.",
     "validation.email": "Introduza um endereço de e-mail válido.",
     "validation.minLength": { one: "Introduza pelo menos {min} carácter.", other: "Introduza pelo menos {min} caracteres." },
