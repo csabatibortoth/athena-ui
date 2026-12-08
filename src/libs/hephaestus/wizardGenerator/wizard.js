@@ -82,7 +82,7 @@ function readable(field, value) {
  * @param {(step: {id: string, index: number}) => void} [options.onStepChange]
  * @param {(values: object) => void} [options.onChange]
  * @returns {{element: HTMLElement, getValues: () => object, setValues: (values: object) => void, next: () => void, back: () => void,
- *   goTo: (id: string) => boolean, reset: () => void, current: string, destroy: () => void}}
+ *   goTo: (id: string) => boolean, reset: () => void, current: string, busy: boolean, destroy: () => void}}  `busy` while a step is being finished
  */
 export function generateWizard(options = {}) {
     const definitions = [...(options.steps ?? [])];
@@ -210,24 +210,36 @@ export function generateWizard(options = {}) {
         if (index > 0) open(shown[index - 1]);
     }
 
-    function skip(step) {
+    async function skip(step) {
         if (busy) return;
-        step.skipped = true;
-        step.done = false;
         step.form.setMessage("");
         const shown = there();
         const following = shown[shown.indexOf(step) + 1];
-        if (following) show(following, true);
-        else step.form.element.requestSubmit();
+        if (following) {
+            step.skipped = true;
+            step.done = false;
+            show(following, true);
+            return;
+        }
+        // On the last step Skip finishes without it. Its fields are not validated, so this does not go through the form's submit
+        step.form.submitButton.setLoading(true);
+        try {
+            await advance(step, true);
+        } catch (error) {
+            if (error?.details && typeof error.details === "object") step.form.setErrors(error.details);
+            else step.form.setMessage(error?.message ?? String(error));
+        } finally {
+            step.form.submitButton.setLoading(false);
+        }
     }
 
-    async function advance(step) {
+    // `skipping`: finish without this step. It counts as skipped only when that succeeds; Next and Finish count it as answered
+    async function advance(step, skipping = false) {
         if (busy || step !== current) return;
         busy = true;
         paintList();
         step.backButton.setDisabled(true);
         try {
-            const wasSkipped = step.skipped;
             const last = there().at(-1) === step;
             // The last step: an earlier one may have been changed into something invalid, or have appeared since
             if (last) {
@@ -241,14 +253,14 @@ export function generateWizard(options = {}) {
                     }
                 }
             }
-            // "Skip" on the last step finishes without it
-            if (!(last && wasSkipped)) {
-                step.skipped = false;
-                await step.definition.beforeNext?.(getValues());
-            }
-            step.done = !step.skipped;
+            step.skipped = skipping;
+            if (!skipping) await step.definition.beforeNext?.(getValues());
+            step.done = !skipping;
             if (last) await options.onFinish?.(getValues(), handle);
             else show(there()[there().indexOf(step) + 1], true);
+        } catch (error) {
+            step.skipped = false;
+            throw error;
         } finally {
             busy = false;
             step.backButton.setDisabled(false);
@@ -281,6 +293,7 @@ export function generateWizard(options = {}) {
             show(there()[0], false);
         },
         get current() { return current.id; },
+        get busy() { return busy; },
         destroy() {
             element.remove();
         }
@@ -324,7 +337,9 @@ export function showWizardDialog({ title, size = "large", onFinish, onChange, ..
     dialog = showDialog({
         title, size, content: body, buttons: [],
         beforeClose: async () => {
-            if (result || !dirty) return true;
+            if (result) return true;
+            if (wizard.busy) return false;      // the action is running: closing now would answer null although it may succeed
+            if (!dirty) return true;
             if (asking) return false;
             asking = true;
             const discard = await showConfirm({ message: translate("discardMessage"), title: translate("discardTitle"), confirmText: translate("discard"), cancelText: translate("keep"), danger: true });

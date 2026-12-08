@@ -30,7 +30,7 @@
  * @param {(step: {id: string, index: number}) => void} [options.onStepChange]
  * @param {(values: object) => void} [options.onChange]
  * @returns {{element: HTMLElement, getValues: () => object, setValues: (values: object) => void, next: () => void, back: () => void,
- *   goTo: (id: string) => boolean, reset: () => void, current: string, destroy: () => void}}
+ *   goTo: (id: string) => boolean, reset: () => void, current: string, busy: boolean, destroy: () => void}}  `busy` while a step is being finished
  */
 export function generateWizard(options?: {
     parent?: string | Element;
@@ -58,6 +58,7 @@ export function generateWizard(options?: {
     goTo: (id: string) => boolean;
     reset: () => void;
     current: string;
+    busy: boolean;
     destroy: () => void;
 };
 /**

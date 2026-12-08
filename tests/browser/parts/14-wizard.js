@@ -121,3 +121,45 @@ test("wizard dialog: resolves with the values; leaving after typing asks first",
     escape(second.element);
     equal(await second, null, "nothing typed: it just closes");
 });
+
+test("wizard: Skip on the last step finishes without it; when that fails, what is typed afterwards still counts", async () => {
+    const got = [];
+    let fail = true;
+    let checked = 0;
+    const wizard = W.generateWizard({
+        parent: "wrapper",
+        steps: [
+            { id: "a", title: "One", fields: [{ name: "a", label: "A" }] },
+            { id: "b", title: "Mail", skippable: true, fields: [{ name: "mail", label: "Mail", type: "email", required: true }], beforeNext: () => { checked++; } }
+        ],
+        onFinish: values => {
+            got.push(values);
+            if (fail) throw new Error("server down");
+        }
+    });
+    submit(wizard).click();
+    await tick();
+    $1(".athena-wizard-skip", panel(wizard)).click();       // the required field is empty: it is skipped all the same
+    await waitUntil(() => panel(wizard).textContent.includes("server down"), "the error is shown");
+    equal(JSON.stringify(got[0]), JSON.stringify({ a: "" }));
+    fail = false;
+    type($1("input[name=mail]", wizard.element), "ops@example.com");
+    submit(wizard).click();
+    await waitUntil(() => got.length === 2, "finished");
+    equal(got[1].mail, "ops@example.com", "Finish counts the step as answered");
+    equal(checked, 1, "and runs its beforeNext");
+    wizard.destroy();
+});
+
+test("wizard dialog: it can not be left while it is finishing", async () => {
+    let release;
+    const dialog = W.showWizardDialog({ title: "Add", steps: [{ title: "One", fields: [{ name: "host", label: "Host" }] }], onFinish: () => new Promise(resolve => { release = resolve; }) });
+    $1("[type=submit]", dialog.element).click();
+    await waitUntil(() => release, "finishing");
+    escape(dialog.element);
+    $1(".dialog-close", dialog.element).click();
+    await tick();
+    assert(dialog.element.open, "still open");
+    release();
+    assert((await dialog) !== null, "answers with the values");
+});
