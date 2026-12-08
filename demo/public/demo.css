@@ -645,7 +645,7 @@ html[data-theme="studio"] #header .menu-control:hover { color: var(--athena-fg);
 @media (min-width: 701px) {
     /* the labels say it: the icons (aria-hidden) would push the menu onto a second line */
     html[data-theme="studio"] #header .athena-menu:not(.is-tabs) .menu-icon { display: none; }
-    html[data-theme="studio"] #header .athena-menu:not(.is-tabs) .menu-control { padding: 7px 9px; }
+    html[data-theme="studio"] #header .athena-menu:not(.is-tabs) .menu-control { padding: 7px clamp(5px, 0.45vw, 9px); font-size: clamp(0.875rem, 1vw, 1rem); }
 }
 @media (pointer: coarse) {
     html[data-theme="studio"] #header .menu-control { min-height: 44px; }     /* a finger needs 44 x 44 px (a tablet shows this menu too) */
