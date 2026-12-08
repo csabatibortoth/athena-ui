@@ -4,7 +4,7 @@ A small, dependency-free UI framework written as ES modules. It ships the buildi
 charts, dialogs, menus, a router and themes, a dashboard of widgets, a Kanban board, a code editor and more. Use single components from their own
 entry points, or let one `init()` call generate the page layout (header, menu, content wrapper, footer) with its theme.
 
-Current version: **2.16.0**
+Current version: **2.17.0**
 
 [Quick start](#usage) · [**Guide**](#guide) · [API](docs/guide/api.md#api) · [Themes](docs/guide/themes-and-styling.md#themes) · [Tests](#tests) · [Release notes](#releases)
 
@@ -21,7 +21,7 @@ Known limits are listed below, so you can judge whether it fits your project:
 - Rich text uses the deprecated `document.execCommand`. Content is sanitized in the browser, but sanitize it on the server too.
 - The session cookie is readable from JavaScript. It is a UI state, not a security boundary: authenticate on the server.
 - Virtual table rows have a fixed height (set it with `virtual.rowHeight`; the CSS variable `--row-height` follows); with `wrap: true` the text wraps at `--athena-table-wrap-line-height` and is clipped to that row.
-- Translations: English and Hungarian.
+- Translations: English and Hungarian built in, 37 more European languages in `athena-ui-js/locales/<code>`.
 - Athena UI has **no dependencies**: no jQuery, no bundled library, nothing is loaded at run time, and nothing is put on `window` unless you opt in with
   `athena-ui-js/classic`. The older generators (`generateLoginForm`, the layout and the header / footer menu built from `menuItems`) are plain DOM too.
 - The default theme follows the system's dark mode. Put `data-mode="light"` on `<html>` (or use `createThemeManager`) to choose.
@@ -47,7 +47,7 @@ Known limits are listed below, so you can judge whether it fits your project:
 - Dialogs and confirmations, toasts, alerts, spinner, progress bar, tooltips, animations that respect reduced motion
 
 **Foundation**
-- Themes and modes (light / dark / like the system) with a theme manager, a picker and a no-flash boot script; tokens for colours, shape and type; translations (English, Hungarian)
+- Themes and modes (light / dark / like the system) with a theme manager, a picker and a no-flash boot script; tokens for colours, shape and type; translations (English and Hungarian built in, 37 more European languages in `athena-ui-js/locales/<code>`)
 - Safe DOM building (`el`, `createSafeBuilder`): text stays text, no event attributes, no inline style
 - Written as ES modules, no build step, no dependencies, TypeScript definitions, one entry point per component, and a cascade layer so your CSS always wins
 - Content-Security-Policy friendly: no inline script, no inline style, text from data is only ever inserted as text (the browser tests run under a strict policy)
@@ -207,6 +207,14 @@ tests/                      unit tests (Node) and browser tests (headless Chrome
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details
 
 ## Releases
+
+ ### 2.17.0
+
+  - **New**: a wizard, `generateWizard` and `showWizardDialog` in `athena-ui-js/wizard`: a task in several steps, with skippable and conditional steps and a review step ([guide](docs/guide/wizard.md)) (ATH-86).
+  - **New**: 37 European languages in `athena-ui-js/locales/<code>`, loaded only when you import them; with the built-in English and Hungarian that is 39 (ATH-87). **The new translations are machine-written and not checked by native speakers**; corrections are welcome.
+  - **Changed texts** (English and Hungarian too): an empty board says it in words, the keyboard help of charts and the media player names each key, the link validation message shows the accepted forms, and other wording (ATH-87). Check your tests if they compare texts.
+  - **Known issue** (ATH-89): in Chromium a second press of Escape closes a dialog that refuses to close, such as a wizard dialog while it saves.
+  - Size budgets: `.` and `./classic` 169,000, `./wizard` 40,000 bytes gzip (the user's decisions).
 
  ### 2.16.0
 
