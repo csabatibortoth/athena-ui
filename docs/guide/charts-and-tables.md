@@ -69,6 +69,9 @@ Click a header to sort (disable with `sortable: false`, or per column). Other op
 - Column extras: `render(row, value)` returns text or a Node (built by you, so it is safe by construction), `align: "left" | "center" | "right"`. Text longer than 24 characters gets its full text as a tooltip (`title: false` switches it off).
 - **Narrow screens**: `stack: true` (or a number: the width in px) shows every row as a block, with the label of the column (`data-label`) next to each value, while the table is narrower
   than 600 px. It follows the width of the table, not of the screen (a table in a narrow sidebar stacks on a wide screen), and the table gets the class `is-stacked`. Not for virtual tables.
+- **Tables that do not fit** (2.18.0): `stack: "fit"` stacks while the table could not fit its box even at its narrowest, so a table that fits in English
+  but not in Greek or Lithuanian becomes blocks only where it must. `stack: { at: 860, fit: true }` stacks at whichever comes first. The narrowest width is
+  measured each time the table is drawn (draw it again with `update()` after a language change) and without the column widths the user chose.
 - A virtual table that starts empty draws a full window as soon as it gets rows, and measures again when the scroll area changes size.
 - **Rows from a server**: `dataSource: async ({ page, pageSize, cursor, sort, filter }) => ({ rows, total })`. Sorting, the (debounced) filter box and the pager ask it again,
   a slow request shows a loading state, a failed one an error with a Retry button, and an answer that comes too late is ignored. Answer with `total` for numbered pages

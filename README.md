@@ -4,7 +4,7 @@ A small, dependency-free UI framework written as ES modules. It ships the buildi
 charts, dialogs, menus, a router and themes, a dashboard of widgets, a Kanban board, a code editor and more. Use single components from their own
 entry points, or let one `init()` call generate the page layout (header, menu, content wrapper, footer) with its theme.
 
-Current version: **2.17.1**
+Current version: **2.18.0**
 
 [Quick start](#usage) · [**Guide**](#guide) · [API](docs/guide/api.md#api) · [Themes](docs/guide/themes-and-styling.md#themes) · [Tests](#tests) · [Release notes](#releases)
 
@@ -207,6 +207,14 @@ tests/                      unit tests (Node) and browser tests (headless Chrome
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details
 
 ## Releases
+
+ ### 2.18.0
+
+  - **New** (ATH-92): the table option `stack` takes `"fit"`: every row is shown as a block while the table can not fit its box even at its
+    narrowest, in the words it shows (a long language, long words, many columns), not only below a fixed width. `stack: { at: 860, fit: true }`
+    stacks at whichever comes first. The narrowest width is measured once each time the table is drawn (no flip-flop), after a late web font,
+    and without the column widths the user chose (a resized table stays a table and scrolls). Draw the table again after a language change.
+    `true` and numbers work as before.
 
  ### 2.17.1
 
