@@ -751,20 +751,21 @@ test("table: stack \"fit\" stacks while the table can not fit its box at its nar
     document.getElementById("wrapper").insertAdjacentHTML("beforeend", '<div id="fit-box"></div>');
     const box = document.getElementById("fit-box");
     box.style.width = "600px";
-    // the same table in a short and in a long language: long words that can not break make the long one wider than its box
-    const long = ["Πρωτεύων διακομιστής ονομάτων", "Σειριακός αριθμός", "Τροποποιήθηκε", "Κατάσταση"];
-    const short = ["Primary", "Serial", "Changed", "Status"];
-    const make = (id, labels, stack) => A.generateTable({
+    // a short and a long language: long words that can not break make the long table wider than its box. The two are far apart
+    // (here about 220 and 900 px at their narrowest in a box of 600; two of the long columns about 390), so another font (CI) does not change the answer
+    const make = (id, labels, values, actions, stack) => A.generateTable({
         parent: "fit-box", id, stack, sortable: false,
         columns: labels.map((label, i) => ({ key: "c" + i, label })),
-        rows: [{ c0: "ns1.example.test", c1: "2026121007", c2: "10/12/2026, 8:31", c3: "Ενεργό" }],
-        rowActions: [{ label: "Επεξεργασία", onclick: () => {} }, { label: "Διαγραφή", danger: true, onclick: () => {} }]
+        rows: [Object.fromEntries(values.map((value, i) => ["c" + i, value]))],
+        rowActions: actions.map((label) => ({ label, onclick: () => {} }))
     });
-    const en = make("fit-en", short, "fit");
-    const el = make("fit-el", long, "fit");
-    const fixed = make("fit-fixed", long, 500);
+    const longTable = (id, stack) => make(id, ["Πρωτεύων διακομιστής ονομάτων", "Σειριακός αριθμός", "Τροποποιήθηκε", "Κατάσταση", "Δημιουργήθηκε", "Επιβεβαιωμένο"],
+        ["ns1.example.test", "2026121007", "10/12/2026, 8:31", "Ενεργό", "09/12/2026", "Ναι"], ["Επεξεργασία", "Διαγραφή"], stack);
+    const en = make("fit-en", ["Name", "Type", "On"], ["a.test", "A", "yes"], ["Edit"], "fit");
+    const el = longTable("fit-el", "fit");
+    const fixed = longTable("fit-fixed", 500);
     await tick(120);
-    equal(en.element.classList.contains("is-stacked"), false, "short words fit: a table");
+    equal(en.element.classList.contains("is-stacked"), false, `short words fit: a table (${$1("table", en.element).scrollWidth} px in ${en.element.clientWidth})`);
     equal(el.element.classList.contains("is-stacked"), true, "long words do not fit: blocks");
     equal(fixed.element.classList.contains("is-stacked"), false, "a fixed number alone does not see it");
     assert(fixed.element.scrollWidth > fixed.element.clientWidth + 1, "... and that table scrolls sideways (the case fit is for)");
@@ -779,8 +780,8 @@ test("table: stack \"fit\" stacks while the table can not fit its box at its nar
     box.style.width = "600px";
     await tick(150);
     equal(el.element.classList.contains("is-stacked"), true, "narrow again: blocks");
-    el.setColumns(["c0", "c1"]);
-    equal(el.element.classList.contains("is-stacked"), false, "fewer columns fit: a table at once, without waiting for a resize");
+    el.setColumns(["c1", "c3"]);
+    equal(el.element.classList.contains("is-stacked"), false, `fewer columns fit: a table at once (${$1("table", el.element).scrollWidth} px in ${el.element.clientWidth})`);
     // widths the user chose (here restored from storage) wider than the box: still a table with its header and handles, it scrolls sideways
     const resized = A.generateTable({
         parent: "fit-box", id: "fit-resized", stack: "fit", resizableColumns: true, sortable: false,
