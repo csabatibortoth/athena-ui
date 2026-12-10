@@ -77,7 +77,8 @@ const compare = (a, b) =>
  * @param {boolean|number|"fit"|{at?: number, fit?: boolean}} [options.stack=false] a narrow table shows every row as a block, with the label of the column next to each value (no sideways scrolling).
  *        true: when the table is narrower than 600 px; a number: the width in px below which it stacks. It follows the width of the table, not of the screen,
  *        and the table gets the class `is-stacked` while it is stacked. "fit": while the table could not fit its box even at its narrowest (long words,
- *        a long language, many columns); it is measured again when the table is drawn again. `{ at, fit: true }`: both, whichever stacks first.
+ *        a long language, many columns), measured when it is drawn (draw it again after a language change) and without widths the user chose.
+ *        `{ at, fit: true }`: both, whichever stacks first.
  *        Not for virtual tables (their rows have a fixed height).
  * @param {number} [options.filterDelay=300] ms to wait after typing before the data source is asked
  * @param {{label: string, onclick: (row: object) => void, danger?: boolean, hidden?: (row: object) => boolean, ariaLabel?: (row: object) => string}[]} [options.rowActions]
@@ -145,15 +146,20 @@ export function generateTable(options = {}) {
     let stackCheck = null;
     if ((stackAt || fit) && !virtual) {
         root.classList.add("athena-table-stackable");
-        // "fit": the narrowest the table can be laid out (unstacked), measured once per drawing, so stacking can not make it flip back and forth
+        // "fit": the narrowest unstacked width, once per drawing (no flip-flop), without the widths the user chose: a resized table
+        // stays a table and scrolls, as blocks would hide the handles that undo it
         let narrowest = -1;
         const measure = () => {
             const was = root.classList.contains("is-stacked");
-            const old = table.style.width;     // resized columns give the table its own width: kept
+            const cols = [...(table.querySelector("colgroup")?.children ?? [])];
+            const kept = [table.style.width, table.style.tableLayout, ...cols.map(col => col.style.width)];
             root.classList.remove("is-stacked");
-            table.style.width = old || "min-content";
+            for (const col of cols) col.style.width = "";
+            table.style.tableLayout = "";
+            table.style.width = "min-content";
             narrowest = Math.ceil(table.getBoundingClientRect().width);
-            table.style.width = old;
+            [table.style.width, table.style.tableLayout] = kept;
+            cols.forEach((col, i) => { col.style.width = kept[i + 2]; });
             root.classList.toggle("is-stacked", was);
         };
         const apply = () => {
@@ -169,7 +175,6 @@ export function generateTable(options = {}) {
         };
         // Stacking changes the height of the table: do it in the next frame, or the observer reports a loop
         if (typeof ResizeObserver !== "undefined") new ResizeObserver(() => requestAnimationFrame(apply)).observe(root);
-        // a web font that arrives later changes the widths
         if (fit) document.fonts?.ready?.then(() => stackCheck());
         apply();
     }
@@ -746,8 +751,7 @@ export function generateTable(options = {}) {
         if (Object.keys(widths).length) applyWidths();
         if (scroller) scroller.scrollTop = scrollTop;
         remeasure();
-        // other rows, columns or labels (a new language): the table may fit now, or no longer
-        stackCheck?.();
+        stackCheck?.();     // other rows, columns or labels
     }
 
     // Scrolling only swaps the body, and only when the window of rows really changed.

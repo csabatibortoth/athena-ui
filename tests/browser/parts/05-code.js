@@ -781,6 +781,18 @@ test("table: stack \"fit\" stacks while the table can not fit its box at its nar
     equal(el.element.classList.contains("is-stacked"), true, "narrow again: blocks");
     el.setColumns(["c0", "c1"]);
     equal(el.element.classList.contains("is-stacked"), false, "fewer columns fit: a table at once, without waiting for a resize");
+    // widths the user chose (here restored from storage) wider than the box: still a table with its header and handles, it scrolls sideways
+    const resized = A.generateTable({
+        parent: "fit-box", id: "fit-resized", stack: "fit", resizableColumns: true, sortable: false,
+        columns: [{ key: "a", label: "Name", width: 300 }, { key: "b", label: "Type", width: 400 }], rows: [{ a: "x", b: "A" }]
+    });
+    await tick(120);
+    resized.update();
+    await tick(120);
+    equal(resized.element.classList.contains("is-stacked"), false, "a resized table that fits by itself is not stacked");
+    assert(getComputedStyle($1("thead", resized.element)).display !== "none", "its header with the handles stays");
+    assert(resized.element.scrollWidth > resized.element.clientWidth, "it scrolls sideways at the chosen widths");
+    resized.destroy();
     // { at, fit }: the number still counts
     const both = A.generateTable({ parent: "fit-box", id: "fit-both", stack: { at: 700, fit: true }, columns: [{ key: "a", label: "A" }], rows: [{ a: 1 }] });
     await tick(120);
