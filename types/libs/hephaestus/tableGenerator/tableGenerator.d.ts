@@ -47,9 +47,11 @@
  *        (at most 60 rows are animated, none under reduced motion, none in a virtual table)
  * @param {boolean} [options.scroll=false] a table wider than its parent scrolls sideways inside a frame: it can be focused and scrolled with the arrow keys,
  *        has the caption (or `options.label`) as its name (without either it is not a named region), and an edge shadow shows on the side where more of the table is hidden (it is not for `virtual`, which has its own frame)
- * @param {boolean|number} [options.stack=false] a narrow table shows every row as a block, with the label of the column next to each value (no sideways scrolling).
+ * @param {boolean|number|"fit"|{at?: number, fit?: boolean}} [options.stack=false] a narrow table shows every row as a block, with the label of the column next to each value (no sideways scrolling).
  *        true: when the table is narrower than 600 px; a number: the width in px below which it stacks. It follows the width of the table, not of the screen,
- *        and the table gets the class `is-stacked` while it is stacked. Not for virtual tables (their rows have a fixed height).
+ *        and the table gets the class `is-stacked` while it is stacked. "fit": while the table could not fit its box even at its narrowest (long words,
+ *        a long language, many columns); it is measured again when the table is drawn again. `{ at, fit: true }`: both, whichever stacks first.
+ *        Not for virtual tables (their rows have a fixed height).
  * @param {number} [options.filterDelay=300] ms to wait after typing before the data source is asked
  * @param {{label: string, onclick: (row: object) => void, danger?: boolean, hidden?: (row: object) => boolean, ariaLabel?: (row: object) => string}[]} [options.rowActions]
  *        a column of buttons at the end of every row
@@ -114,7 +116,10 @@ export function generateTable(options?: {
     chunkSize?: number;
     animateRows?: boolean;
     scroll?: boolean;
-    stack?: boolean | number;
+    stack?: boolean | number | "fit" | {
+        at?: number;
+        fit?: boolean;
+    };
     filterDelay?: number;
     rowActions?: {
         label: string;

@@ -74,9 +74,11 @@ const compare = (a, b) =>
  *        (at most 60 rows are animated, none under reduced motion, none in a virtual table)
  * @param {boolean} [options.scroll=false] a table wider than its parent scrolls sideways inside a frame: it can be focused and scrolled with the arrow keys,
  *        has the caption (or `options.label`) as its name (without either it is not a named region), and an edge shadow shows on the side where more of the table is hidden (it is not for `virtual`, which has its own frame)
- * @param {boolean|number} [options.stack=false] a narrow table shows every row as a block, with the label of the column next to each value (no sideways scrolling).
+ * @param {boolean|number|"fit"|{at?: number, fit?: boolean}} [options.stack=false] a narrow table shows every row as a block, with the label of the column next to each value (no sideways scrolling).
  *        true: when the table is narrower than 600 px; a number: the width in px below which it stacks. It follows the width of the table, not of the screen,
- *        and the table gets the class `is-stacked` while it is stacked. Not for virtual tables (their rows have a fixed height).
+ *        and the table gets the class `is-stacked` while it is stacked. "fit": while the table could not fit its box even at its narrowest (long words,
+ *        a long language, many columns); it is measured again when the table is drawn again. `{ at, fit: true }`: both, whichever stacks first.
+ *        Not for virtual tables (their rows have a fixed height).
  * @param {number} [options.filterDelay=300] ms to wait after typing before the data source is asked
  * @param {{label: string, onclick: (row: object) => void, danger?: boolean, hidden?: (row: object) => boolean, ariaLabel?: (row: object) => string}[]} [options.rowActions]
  *        a column of buttons at the end of every row
@@ -137,12 +139,38 @@ export function generateTable(options = {}) {
     if (options.wrap === true) table.classList.add("athena-table-wrap");
     else if (options.wrap === false) table.classList.add("athena-table-nowrap");
     // `stack`: a row becomes a block while the table is narrower than the breakpoint (the style is in the theme: .athena-table-stackable.is-stacked)
-    const stackAt = options.stack === true ? 600 : Number(options.stack) || 0;
-    if (stackAt && !virtual) {
+    const stack = options.stack;
+    const stackAt = stack === true ? 600 : Number(stack?.at ?? stack) || 0;
+    const fit = stack === "fit" || stack?.fit === true;
+    let stackCheck = null;
+    if ((stackAt || fit) && !virtual) {
         root.classList.add("athena-table-stackable");
-        const apply = () => root.classList.toggle("is-stacked", root.clientWidth > 0 && root.clientWidth < stackAt);
+        // "fit": the narrowest the table can be laid out (unstacked), measured once per drawing, so stacking can not make it flip back and forth
+        let narrowest = -1;
+        const measure = () => {
+            const was = root.classList.contains("is-stacked");
+            const old = table.style.width;     // resized columns give the table its own width: kept
+            root.classList.remove("is-stacked");
+            table.style.width = old || "min-content";
+            narrowest = Math.ceil(table.getBoundingClientRect().width);
+            table.style.width = old;
+            root.classList.toggle("is-stacked", was);
+        };
+        const apply = () => {
+            const width = root.clientWidth;
+            if (fit && width > 0 && narrowest < 0) measure();
+            const style = fit && width > 0 ? getComputedStyle(root) : null;
+            const room = style ? width - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) : 0;
+            root.classList.toggle("is-stacked", width > 0 && (width < stackAt || (fit && narrowest > room + 1)));
+        };
+        stackCheck = () => {
+            narrowest = -1;
+            apply();
+        };
         // Stacking changes the height of the table: do it in the next frame, or the observer reports a loop
         if (typeof ResizeObserver !== "undefined") new ResizeObserver(() => requestAnimationFrame(apply)).observe(root);
+        // a web font that arrives later changes the widths
+        if (fit) document.fonts?.ready?.then(() => stackCheck());
         apply();
     }
     let scroller = null;
@@ -718,6 +746,8 @@ export function generateTable(options = {}) {
         if (Object.keys(widths).length) applyWidths();
         if (scroller) scroller.scrollTop = scrollTop;
         remeasure();
+        // other rows, columns or labels (a new language): the table may fit now, or no longer
+        stackCheck?.();
     }
 
     // Scrolling only swaps the body, and only when the window of rows really changed.

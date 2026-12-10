@@ -747,6 +747,48 @@ test("table: stack shows a narrow table as blocks with the label next to each va
     table.destroy();
 });
 
+test("table: stack \"fit\" stacks while the table can not fit its box at its narrowest, in the words it shows (ATH-92)", async () => {
+    document.getElementById("wrapper").insertAdjacentHTML("beforeend", '<div id="fit-box"></div>');
+    const box = document.getElementById("fit-box");
+    box.style.width = "600px";
+    // the same table in a short and in a long language: long words that can not break make the long one wider than its box
+    const long = ["Πρωτεύων διακομιστής ονομάτων", "Σειριακός αριθμός", "Τροποποιήθηκε", "Κατάσταση"];
+    const short = ["Primary", "Serial", "Changed", "Status"];
+    const make = (id, labels, stack) => A.generateTable({
+        parent: "fit-box", id, stack, sortable: false,
+        columns: labels.map((label, i) => ({ key: "c" + i, label })),
+        rows: [{ c0: "ns1.example.test", c1: "2026121007", c2: "10/12/2026, 8:31", c3: "Ενεργό" }],
+        rowActions: [{ label: "Επεξεργασία", onclick: () => {} }, { label: "Διαγραφή", danger: true, onclick: () => {} }]
+    });
+    const en = make("fit-en", short, "fit");
+    const el = make("fit-el", long, "fit");
+    const fixed = make("fit-fixed", long, 500);
+    await tick(120);
+    equal(en.element.classList.contains("is-stacked"), false, "short words fit: a table");
+    equal(el.element.classList.contains("is-stacked"), true, "long words do not fit: blocks");
+    equal(fixed.element.classList.contains("is-stacked"), false, "a fixed number alone does not see it");
+    assert(fixed.element.scrollWidth > fixed.element.clientWidth + 1, "... and that table scrolls sideways (the case fit is for)");
+    assert(el.element.scrollWidth <= el.element.clientWidth + 1, "the stacked one does not: " + el.element.scrollWidth + " > " + el.element.clientWidth);
+    // wider box: room enough, a table again; stays so after the next frames (no flip-flop)
+    box.style.width = "1400px";
+    await tick(150);
+    equal(el.element.classList.contains("is-stacked"), false, "room enough: a table");
+    await tick(150);
+    equal(el.element.classList.contains("is-stacked"), false, "and it stays one");
+    // other labels (a new language): measured again when the table is drawn again
+    box.style.width = "600px";
+    await tick(150);
+    equal(el.element.classList.contains("is-stacked"), true, "narrow again: blocks");
+    el.setColumns(["c0", "c1"]);
+    equal(el.element.classList.contains("is-stacked"), false, "fewer columns fit: a table at once, without waiting for a resize");
+    // { at, fit }: the number still counts
+    const both = A.generateTable({ parent: "fit-box", id: "fit-both", stack: { at: 700, fit: true }, columns: [{ key: "a", label: "A" }], rows: [{ a: 1 }] });
+    await tick(120);
+    equal(both.element.classList.contains("is-stacked"), true, "{ at: 700 } stacks a box of 600 px, although it fits");
+    for (const t of [en, el, fixed, both]) t.destroy();
+    box.remove();
+});
+
 test("table: a column can render an element (a badge, a link, buttons) and every cell carries the label of its column", () => {
     const clicks = [];
     const table = A.generateTable({
