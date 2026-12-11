@@ -4,6 +4,7 @@
  * @typedef {object} BoardColumn
  * @property {string} id a short name of letters, digits and . _ : - (it is what onMove reports)
  * @property {string} [title] the heading of the column (default: the id)
+ * @property {number} [tone] 1 to 8: a dot of that tone before the heading (the title says what the column is)
  *
  * @typedef {{ id: string, column: string, title?: string, [field: string]: any }} BoardCard
  *   id: a short name of letters, digits and . _ : -; column: the id of the column the card is in (the order of the cards in the array is their order in the column);
@@ -61,6 +62,10 @@ export type BoardColumn = {
      * the heading of the column (default: the id)
      */
     title?: string;
+    /**
+     * 1 to 8: a dot of that tone before the heading (the title says what the column is)
+     */
+    tone?: number;
 };
 /**
  * id: a short name of letters, digits and . _ : -; column: the id of the column the card is in (the order of the cards in the array is their order in the column);

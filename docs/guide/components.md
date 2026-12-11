@@ -55,6 +55,44 @@ await copyToClipboard(token);                                              // an
 formatBytes(1536); formatNumber(1234567.891); formatDuration(7500000); formatRelativeTime(date); formatDate(date, { time: true });   // Intl, in the current language
 ```
 
+## Console parts: window, eyebrow, kicker, tag, status line
+
+The look of the product pages (dark "console" pages with mono labels), for any application. Each part is plain HTML with
+`athena-*` classes, so a page without JavaScript can use it; the generators in `athena-ui-js/components` build the same markup.
+They are **only in the components entry** (the main entry has no room left). Colours come from the theme tokens (tones 1 to 8 for
+dots and tags); the mono font is `--athena-font-mono` (unset: the system's mono font). All text is inserted as text.
+
+```js
+import { generateWindow, generateEyebrow, generateKicker, generateTag, generateStatusLine, generateChecklist } from "athena-ui-js/components";
+
+const win = generateWindow({ parent: "wrapper", title: "zones/example.org", note: "preview", content: table, foot: "3 records" });   // a group named by its title (or label); with neither, a plain frame without a role; dots: false hides the three dots
+generateEyebrow({ parent: "hero", text: "v2.18 · MIT · no dependencies", tone: 3 });   // a mono pill with a dot (default: the success colour)
+generateKicker({ parent: "section", text: "Components" });                            // the mono, upper-case label above a section title
+generateTag({ parent: card, text: "core", accent: true });                            // or tone: 1..8 (a tone replaces accent: with both, accent is ignored)
+const status = generateStatusLine({ parent: "footer", text: "All systems normal", live: true });   // status: "ok" | "warning" | "error" | "neutral"
+status.setStatus("warning"); status.setText("One server is slow");
+generateChecklist({ parent: "hero", items: ["MIT licence", "No dependencies"], label: "Facts" });   // mono facts, each after a tick
+```
+
+Without JavaScript:
+
+```html
+<section class="athena-backdrop">                         <!-- a faint grid and a glow in the accent colour (--athena-backdrop-grid, --athena-backdrop-glow) -->
+  <p class="athena-eyebrow athena-dot-tone-3">v2.18 · MIT</p>
+  <h1>Build <span class="athena-hl">calm</span> interfaces</h1>   <!-- a headline word as a gradient of the accent; plain colour in forced colours -->
+  <div class="athena-window" role="group" aria-labelledby="w1">
+    <div class="athena-window-bar has-dots"><span class="athena-window-title" id="w1">app.js</span><span class="athena-window-note">example</span></div>
+    <div class="athena-window-body">…</div>
+    <div class="athena-window-foot"><span>3 items</span><span>ok</span></div>
+  </div>
+  <p class="athena-status-line is-ok">All systems normal</p>
+</section>
+```
+
+The text of every part keeps 4.5:1 in the default, `athena` and `contrast` themes, light and dark (a browser test measures it). The
+state of a status line, a tag tone and a dot repeat what the text says; the colour alone never carries the meaning. A board column
+takes a `tone` too (see [the board](widgets-and-board.md#board-columns-of-cards-that-are-moved)).
+
 ## JSON tree
 
 `generateJsonTree(value, { parent, class, open = 2, term = "", maxDepth, maxChildren, maxText })` shows an object or an array as a

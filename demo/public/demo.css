@@ -700,3 +700,224 @@ html[data-theme="studio"] .demo-footer { border-top: 1px solid var(--athena-line
 /* a page arrives with a short fade upwards: once, made of the motion tokens, so it is gone under reduced motion */
 @keyframes studio-in { from { opacity: 0; translate: 0 6px; } }
 html[data-theme="studio"] #wrapper > * { animation: studio-in var(--athena-duration-base) var(--athena-ease-out) backwards; }
+
+/* ============================================================ Aegis: the default look of the demo (ATH-93)
+   The look of the product page athena-ui.xyz: an obsidian canvas with a faint gold grid, one gold accent, emerald for "fine", mono labels,
+   windows with a title bar. Dark until a mode is chosen (defaultMode "dark", data-dark-themes in index.html); the light mode is "daylight".
+   Built like Studio: two blocks of tokens and a few rules for the demo's frame. The parts (window, eyebrow, kicker, tag, status line,
+   backdrop) are Athena's own (ATH-94), so an application gets the same look from the same tokens. System fonts only, no images.
+   Contrast: text 4.5:1 or more, field edges and chart series 3:1 or more; measured by hand (ATH-93 review), tests/themes.test.js checks
+   only the status and tone pairs. */
+
+[data-theme="aegis"] {
+    --athena-radius: 12px;
+    --athena-radius-control: 8px;
+    --athena-space-3: 14px;
+    --athena-space-4: 20px;
+    --grid-gap: 18px;
+    --athena-font-heading: inherit;
+    --athena-font-mono: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+[data-theme="aegis"][data-mode="dark"] {
+    color-scheme: dark;
+    --athena-bg: #111113;
+    --athena-fg: #f4f4f5;
+    --athena-muted: #a1a1aa;
+    --athena-border: #2e2e35;
+    --athena-line: #222228;
+    --athena-field-border: #6b6b75;
+    --athena-surface: #18181b;
+    --athena-surface-alt: #09090b;
+    --athena-hover: #1f1f23;
+    --athena-overlay: rgb(0 0 0 / 65%);
+    --athena-accent: #e3b341;
+    --athena-accent-fg: #1c1503;
+    --athena-focus: #f2cf6b;
+    --athena-danger: #fb7185;
+    --athena-success: #34d399;
+    --athena-warning: #fbbf24;
+    --athena-info: #93c5fd;
+    --athena-info-fg: #0b1a33; --athena-success-fg: #04231a; --athena-warning-fg: #2a1a00; --athena-danger-fg: #2a0610;
+    --athena-shadow: 0 1px 0 rgb(255 255 255 / 3%) inset, 0 20px 40px -24px rgb(0 0 0 / 85%);
+    --series-1: #e3b341; --series-2: #34d399; --series-3: #93c5fd; --series-4: #fb7185;
+    --series-5: #c4b5fd; --series-6: #fb923c; --series-7: #5eead4; --series-8: #a1a1aa;
+    --athena-backdrop-grid: rgb(227 179 65 / 4%);
+    --athena-backdrop-glow: rgb(227 179 65 / 11%);
+    --aegis-header: rgb(9 9 11 / 82%);
+}
+
+[data-theme="aegis"][data-mode="light"] {
+    color-scheme: light;
+    --athena-bg: #ffffff;
+    --athena-fg: #1c1917;
+    --athena-muted: #57534e;
+    --athena-border: #d6d3d1;
+    --athena-line: #e7e3dc;
+    --athena-field-border: #78716c;
+    --athena-surface: #f5f2ea;
+    --athena-surface-alt: #faf8f3;
+    --athena-hover: #f3ecdb;
+    --athena-overlay: rgb(28 25 23 / 45%);
+    --athena-accent: #8a6500;
+    --athena-accent-fg: #ffffff;
+    --athena-focus: #8a6500;
+    --athena-danger: #b42318;
+    --athena-success: #047857;
+    --athena-warning: #8a5300;
+    --athena-info: #1d4ed8;
+    --athena-info-fg: #fff; --athena-success-fg: #fff; --athena-warning-fg: #fff; --athena-danger-fg: #fff;
+    --athena-shadow: 0 1px 2px rgb(28 25 23 / 6%), 0 12px 32px -18px rgb(28 25 23 / 25%);
+    --series-1: #8a6500; --series-2: #047857; --series-3: #1d4ed8; --series-4: #be123c;
+    --series-5: #6d28d9; --series-6: #c2410c; --series-7: #0f766e; --series-8: #57534e;
+    --athena-backdrop-grid: rgb(138 101 0 / 5%);
+    --athena-backdrop-glow: rgb(227 179 65 / 16%);
+    --aegis-header: rgb(250 248 243 / 88%);
+}
+
+/* the frame: the grid canvas, a sticky frosted header on one line, the page in a column */
+html[data-theme="aegis"] body {
+    color: var(--athena-fg);
+    -webkit-font-smoothing: antialiased;
+    background-color: var(--athena-surface-alt);
+    background-image:
+        radial-gradient(60rem 30rem at 15% -5%, var(--athena-backdrop-glow), transparent 70%),
+        linear-gradient(var(--athena-backdrop-grid) 1px, transparent 1px),
+        linear-gradient(90deg, var(--athena-backdrop-grid) 1px, transparent 1px);
+    background-size: auto, 48px 48px, 48px 48px;
+    background-repeat: no-repeat, repeat, repeat;
+}
+html[data-theme="aegis"] :is(#container, #header, #wrapper) { border: 0; height: auto; background: transparent; }
+html[data-theme="aegis"] #header {
+    position: sticky;
+    top: 0;
+    z-index: var(--athena-z-bar);
+    flex-wrap: nowrap;
+    gap: 8px clamp(12px, 2vw, 28px);
+    padding: 8px clamp(12px, 3vw, 32px);
+    border-bottom: 1px solid var(--athena-line);
+    background: var(--athena-surface-alt);
+}
+/* the frosted glass on a layer of its own (a backdrop-filter on #header would trap the fixed tab bar of a phone) */
+@supports (backdrop-filter: blur(1px)) {
+    html[data-theme="aegis"] #header { background: none; }
+    html[data-theme="aegis"] #header::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--aegis-header); backdrop-filter: blur(12px); }
+}
+html[data-theme="aegis"] #header .athena-menu { min-width: 0; }
+html[data-theme="aegis"] .demo-brand { align-items: center; gap: 10px; font-size: 1.05em; font-weight: 750; letter-spacing: -0.01em; white-space: nowrap; }
+html[data-theme="aegis"] .demo-brand::before {
+    content: "";
+    width: 22px;
+    height: 22px;
+    border: 1px solid var(--athena-border);
+    border-radius: 7px;
+    background: radial-gradient(circle at 50% 50%, var(--athena-accent) 0 4px, transparent 5px), var(--athena-surface);
+}
+html[data-theme="aegis"] .demo-version {
+    padding: 1px 7px;
+    border: 1px solid color-mix(in srgb, var(--athena-success) 45%, transparent);
+    border-radius: 5px;
+    background: color-mix(in srgb, var(--athena-success) 10%, transparent);
+    color: var(--athena-success);
+    font-family: var(--athena-font-mono);
+    font-size: 0.68em;
+    font-weight: 500;
+}
+/* daylight: a lighter tint, so the green text stays above 4.5:1 on it (4.76:1; 10 % was 4.49:1 on the page) */
+html[data-theme="aegis"][data-mode="light"] .demo-version { background: color-mix(in srgb, var(--athena-success) 6%, transparent); }
+html[data-theme="aegis"] #header .menu-control { padding: 7px 10px; color: var(--athena-muted); font-weight: 500; }
+html[data-theme="aegis"] #header .menu-control:hover { color: var(--athena-fg); background: var(--athena-hover); }
+@media (min-width: 701px) {
+    html[data-theme="aegis"] #header .athena-menu:not(.is-tabs) .menu-icon { display: none; }
+    html[data-theme="aegis"] #header .athena-menu:not(.is-tabs) .menu-control { padding: 7px clamp(5px, 0.45vw, 9px); font-size: clamp(0.875rem, 1vw, 1rem); }
+}
+@media (pointer: coarse) {
+    html[data-theme="aegis"] #header .menu-control { min-height: 44px; }
+}
+html[data-theme="aegis"] #header .menu-control.is-active { background: var(--athena-hover); color: var(--athena-accent); box-shadow: inset 0 -2px var(--athena-accent); }
+html[data-theme="aegis"] #header .athena-menu.is-tabs { background: var(--athena-surface-alt); border-top: 1px solid var(--athena-line); }
+
+html[data-theme="aegis"] #wrapper {
+    box-sizing: border-box;
+    max-width: 1240px;
+    padding: clamp(20px, 4vw, 48px) clamp(16px, 4vw, 40px) 96px;
+}
+html[data-theme="aegis"] #wrapper:focus-visible { outline: none; }
+
+/* type: a large tight title; every section title has a mono "//" before it (not read out) */
+html[data-theme="aegis"] .page-title { font-size: clamp(1.9rem, 1.2rem + 2.4vw, 2.8rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1.12; }
+html[data-theme="aegis"] .page-description { margin-top: 8px; font-size: 1.05rem; color: var(--athena-muted); }
+html[data-theme="aegis"] .demo-block { margin-bottom: clamp(32px, 4vw, 52px); }
+html[data-theme="aegis"] .demo-block > h2 { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.015em; }
+html[data-theme="aegis"] .demo-block > h2::before {
+    content: "//\00a0" / "";
+    color: var(--athena-accent);
+    font-family: var(--athena-font-mono);
+    font-weight: 600;
+}
+html[data-theme="aegis"] .demo-block > p { color: var(--athena-muted); }
+
+/* cards and panels: a hairline frame on the canvas; a link card lifts and shows a gold edge under a mouse */
+html[data-theme="aegis"] :is(.card, .stat, .widget, .board-column, .athena-table-wrapper, .demo-note, .demo-code, .code-editor, .athena-chart-wrap) {
+    border-color: var(--athena-border);
+}
+html[data-theme="aegis"] :is(.card, .stat, .widget) { background: var(--athena-bg); }
+html[data-theme="aegis"] .widget .stat { border: 0; }
+html[data-theme="aegis"] :is(.demo-note, .demo-code) { border-radius: var(--athena-radius); background: var(--athena-bg); }
+html[data-theme="aegis"] .demo-note { border: 1px solid var(--athena-border); border-left: 3px solid var(--athena-accent); }
+html[data-theme="aegis"] .stat-value { font-family: var(--athena-font-mono); letter-spacing: -0.02em; }
+html[data-theme="aegis"] :is(.stat-label, .board-column-title) { font-family: var(--athena-font-mono); }
+html[data-theme="aegis"] :is(a.card, a.stat, .demo-pages .card) { transition: border-color var(--athena-duration-fast) var(--athena-ease-standard), translate var(--athena-duration-fast) var(--athena-ease-standard); }
+@media (hover: hover) and (pointer: fine) {
+    html[data-theme="aegis"] :is(a.card, a.stat, .demo-pages .card):hover { border-color: var(--athena-accent); translate: 0 -3px; }
+}
+
+/* buttons and fields */
+html[data-theme="aegis"] .athena-button { padding: 8px 16px; font-weight: 650; }
+html[data-theme="aegis"] .athena-button.button-primary { box-shadow: 0 10px 30px -14px color-mix(in srgb, var(--athena-accent) 70%, transparent); }
+html[data-theme="aegis"] :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]), select, textarea) {
+    border-radius: var(--athena-radius-control);
+    background-color: var(--athena-bg);
+}
+html[data-theme="aegis"] :is(input, select, textarea):focus-visible { outline: 2px solid var(--athena-focus); outline-offset: 1px; border-color: var(--athena-focus); }
+
+/* tables: lines between rows, a mono head */
+html[data-theme="aegis"] .athena-table :is(th, td) { border-width: 0 0 1px; border-color: var(--athena-line); }
+html[data-theme="aegis"] .athena-table th { color: var(--athena-muted); font-family: var(--athena-font-mono); font-size: 0.8em; font-weight: 600; letter-spacing: 0.04em; }
+html[data-theme="aegis"] .athena-table tbody tr:nth-child(even) { background: color-mix(in srgb, var(--athena-surface) 55%, transparent); }
+
+html[data-theme="aegis"] .demo-footer { border-top: 1px solid var(--athena-line); background: transparent; font-family: var(--athena-font-mono); font-size: 0.8rem; }
+
+/* a page arrives with a short rise: once, made of the motion tokens (gone under reduced motion) */
+@keyframes aegis-in { from { opacity: 0; translate: 0 8px; } }
+html[data-theme="aegis"] #wrapper > * { animation: aegis-in var(--athena-duration-base) var(--athena-ease-out) backwards; }
+
+/* ============================================================ The overview page (ATH-93): a hero with a live window, in every theme */
+.demo-hero {
+    display: grid;
+    gap: clamp(24px, 4vw, 48px);
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+    margin-bottom: clamp(36px, 5vw, 64px);
+}
+@media (min-width: 1000px) {
+    .demo-hero { grid-template-columns: minmax(0, 10fr) minmax(0, 11fr); }
+}
+.demo-hero .page-title { margin: 0 0 6px; }
+.demo-tagline { margin: 0 0 14px; font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.25rem); font-weight: 750; letter-spacing: -0.025em; line-height: 1.15; text-wrap: balance; }
+.demo-lead { max-width: 58ch; margin: 0 0 22px; color: var(--athena-muted); font-size: 1.08rem; }
+.demo-hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 22px; }
+.demo-hero-actions .athena-button { text-decoration: none; }
+.demo-live .athena-window-body { display: grid; gap: 14px; }
+.demo-live .demo-stats { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr)); }
+.demo-live .stat { margin: 0; background: var(--athena-surface); }
+.demo-live .athena-chart-wrap { border: 0; box-shadow: none; }
+.demo-pages { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); margin: 0; padding: 0; list-style: none; }
+.demo-pages > li { display: flex; }
+.demo-pages .card { display: flex; flex-direction: column; width: 100%; margin: 0; }
+.demo-pages .card-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 10px; }
+.demo-pages .card-title { margin: 0 0 6px; font-size: 1.05rem; }
+.demo-pages p { margin: 0 0 12px; color: var(--athena-muted); }
+.demo-pages .card-body { display: flex; flex-direction: column; flex: 1; }
+.demo-pages .card a { margin-top: auto; align-self: flex-start; display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
+.demo-facts .athena-window-body { padding: 4px 16px; }

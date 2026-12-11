@@ -65,7 +65,7 @@ import { createBoard } from "athena-ui-js/board";
 const board = createBoard({
     element: "board",
     label: "Work",
-    columns: [{ id: "todo", title: "To do" }, { id: "doing", title: "Doing" }, { id: "done", title: "Done" }],
+    columns: [{ id: "todo", title: "To do" }, { id: "doing", title: "Doing", tone: 1 }, { id: "done", title: "Done", tone: 3 }],   // tone 1..8: a dot before the heading
     cards: [{ id: "T-1", column: "todo", title: "Write the docs", owner: "anna" }],   // the order of the array is the order in a column; other fields are kept
     renderCard: (card, container) => { container.append(el("strong", { text: card.title })); },   // optional: build the inside (text nodes: the board adds nothing else)
     onMove: async ({ id, card, from, to }) => {                // after a card was moved; the board shows it in its new place at once

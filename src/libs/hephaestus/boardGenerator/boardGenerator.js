@@ -26,6 +26,7 @@ const isThenable = value => value !== null && typeof value === "object" && typeo
  * @typedef {object} BoardColumn
  * @property {string} id a short name of letters, digits and . _ : - (it is what onMove reports)
  * @property {string} [title] the heading of the column (default: the id)
+ * @property {number} [tone] 1 to 8: a dot of that tone before the heading (the title says what the column is)
  *
  * @typedef {{ id: string, column: string, title?: string, [field: string]: any }} BoardCard
  *   id: a short name of letters, digits and . _ : -; column: the id of the column the card is in (the order of the cards in the array is their order in the column);
@@ -64,7 +65,7 @@ export function createBoard(options = {}) {
     const maxCards = clamp(Math.round(Number(options.maxCards ?? 5000)), 1, 50000);
     const collapsed = new Set(options.collapsed ?? []);
 
-    /** @type {{id: string, title: string}[]} */ let columns = [];
+    /** @type {{id: string, title: string, tone?: number}[]} */ let columns = [];
     /** @type {Map<string, {id: string, column: string, data: object, signature: string|null, node?: HTMLElement}>} */ const cards = new Map();
     /** @type {Map<string, string[]>} */ const lanes = new Map();
     /** @type {Map<string, {root: HTMLElement, body: HTMLElement, count: HTMLElement, fold: HTMLElement|null, empty: HTMLElement}>} */ const parts = new Map();
@@ -95,7 +96,7 @@ export function createBoard(options = {}) {
             if (typeof column?.id !== "string" || !SAFE_ID.test(column.id)) throw new TypeError("Athena UI: a column id is a short name of letters, digits and . _ : -");
             if (seen.has(column.id)) throw new TypeError(`Athena UI: the column id "${column.id}" is used twice`);
             seen.add(column.id);
-            return { id: column.id, title: String(column.title ?? column.id) };
+            return { id: column.id, title: String(column.title ?? column.id), tone: Number.isInteger(column.tone) && column.tone >= 1 && column.tone <= 8 ? column.tone : 0 };
         });
     }
     function readCards(list, known) {
@@ -133,7 +134,7 @@ export function createBoard(options = {}) {
             const body = el("div", { class: "board-cards", attrs: { role: "list", "aria-labelledby": titleId, "data-column-id": column.id } }, empty);
             const fold = collapsible ? el("button", { class: "board-fold", attrs: { type: "button" }, on: { click: () => toggle(column.id, true) } }) : null;
             const header = el("div", { class: "board-column-header" }, ...(fold ? [fold] : []), title, count);
-            const root = el("section", { class: "board-column", attrs: { "data-column-id": column.id, "aria-labelledby": titleId } }, header, body);
+            const root = el("section", { class: column.tone ? `board-column board-tone-${column.tone}` : "board-column", attrs: { "data-column-id": column.id, "aria-labelledby": titleId } }, header, body);
             parts.set(column.id, { root, body, count, fold, empty });
             element.append(root);
         }
