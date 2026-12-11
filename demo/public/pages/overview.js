@@ -9,7 +9,7 @@ import { el } from "/athena/dom.js";
 import { api, block } from "/util.js";
 
 const PAGES = [
-    ["Tables", "tables", "Rows from a server by page, by cursor and as one long list of 100,000 rows with virtual scrolling.", "#/tables"],
+    ["Tables", "table", "Rows from a server by page, by cursor and as one long list of 100,000 rows with virtual scrolling.", "#/tables"],
     ["Charts", "chart", "A chart that streams, zooms and has a time axis; bars, areas, donuts and sparklines.", "#/charts"],
     ["Forms", "forms", "Every field type, validation, date and time ranges, rich text, a drop zone.", "#/forms"],
     ["Wizard", "wizard", "Steps that are checked one by one, a review, and finishing with only what counts.", "#/wizard"],
@@ -82,7 +82,7 @@ export default async function overview(context, { app }) {
         const item = el("li");
         list.append(item);
         const top = el("div", { class: "card-top" });
-        generateTag({ parent: top, text: `athena-ui-js/${entry.split(" · ")[0]}`, accent: true });
+        for (const name of entry.split(" · ")) generateTag({ parent: top, text: `athena-ui-js/${name}`, accent: true });   // every tag is a real import path (the demo test checks)
         generateCard({ parent: item, content: [top, el("h3", { class: "card-title", text: title }), el("p", { text }), el("a", { text: `Open ${title}`, attrs: { href } })] });
     }
 

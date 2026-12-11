@@ -706,7 +706,8 @@ html[data-theme="studio"] #wrapper > * { animation: studio-in var(--athena-durat
    windows with a title bar. Dark until a mode is chosen (defaultMode "dark", data-dark-themes in index.html); the light mode is "daylight".
    Built like Studio: two blocks of tokens and a few rules for the demo's frame. The parts (window, eyebrow, kicker, tag, status line,
    backdrop) are Athena's own (ATH-94), so an application gets the same look from the same tokens. System fonts only, no images.
-   Contrast: text 4.5:1 or more, field edges and chart series 3:1 or more (tests/themes.test.js checks the tokens). */
+   Contrast: text 4.5:1 or more, field edges and chart series 3:1 or more; measured by hand (ATH-93 review), tests/themes.test.js checks
+   only the status and tone pairs. */
 
 [data-theme="aegis"] {
     --athena-radius: 12px;
@@ -822,6 +823,8 @@ html[data-theme="aegis"] .demo-version {
     font-size: 0.68em;
     font-weight: 500;
 }
+/* daylight: a lighter tint, so the green text stays above 4.5:1 on it (4.76:1; 10 % was 4.49:1 on the page) */
+html[data-theme="aegis"][data-mode="light"] .demo-version { background: color-mix(in srgb, var(--athena-success) 6%, transparent); }
 html[data-theme="aegis"] #header .menu-control { padding: 7px 10px; color: var(--athena-muted); font-weight: 500; }
 html[data-theme="aegis"] #header .menu-control:hover { color: var(--athena-fg); background: var(--athena-hover); }
 @media (min-width: 701px) {

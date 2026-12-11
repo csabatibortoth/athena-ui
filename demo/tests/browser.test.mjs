@@ -329,6 +329,11 @@ describe("what a person does", { skip }, () => {
         const links = await page.eval(`[...document.querySelectorAll(".demo-pages a")].map(a => a.getAttribute("href"))`);
         assert.equal(links.length, 8);
         assert.ok(links.every(href => href.startsWith("#/")), "only pages of the demo");
+        const { readFileSync } = await import("node:fs");
+        const exported = Object.keys(JSON.parse(readFileSync(new URL("../../package.json", import.meta.url), "utf8")).exports);
+        const tags = await page.eval(`[...document.querySelectorAll(".demo-pages .athena-tag")].map(t => t.textContent)`);
+        assert.equal(tags.length, 9, "one tag per entry, two on Widgets and board");
+        for (const tag of tags) assert.ok(exported.includes(tag.replace("athena-ui-js/", "./")), `${tag} is an export of the package`);
         await page.send("Emulation.setDeviceMetricsOverride", { width: 320, height: 800, deviceScaleFactor: 1, mobile: true });
         await page.send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 5 });
         await new Promise(resolve => setTimeout(resolve, 300));
