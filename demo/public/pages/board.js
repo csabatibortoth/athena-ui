@@ -6,7 +6,8 @@ import { block, code } from "/util.js";
 
 // The board: columns of cards that a person moves with the mouse, a finger (by the handle) or the keyboard. The page plays the part of the server:
 // a move takes a moment, and a card that is marked "needs a review" may not go to Done: the server refuses and the board puts the card back.
-const COLUMNS = [{ id: "todo", title: "To do" }, { id: "doing", title: "Doing" }, { id: "review", title: "Review" }, { id: "done", title: "Done" }];
+// a tone (1 to 8) puts a dot of that colour before a column's heading (ATH-94)
+const COLUMNS = [{ id: "todo", title: "To do" }, { id: "doing", title: "Doing", tone: 1 }, { id: "review", title: "Review", tone: 4 }, { id: "done", title: "Done", tone: 3 }];
 const FIRST = [
     { id: "T-1", column: "todo", title: "Write the release notes", owner: "anna", risky: false },
     { id: "T-2", column: "todo", title: "Check the dark theme", owner: "phil", risky: false },
@@ -68,7 +69,7 @@ export default async function board(context, { app }) {
 
 const board = createBoard({
     element: "board",
-    columns: [{ id: "todo", title: "To do" }, { id: "done", title: "Done" }],
+    columns: [{ id: "todo", title: "To do" }, { id: "done", title: "Done", tone: 3 }],   // tone 1..8: a dot before the heading
     cards: [{ id: "T-1", column: "todo", title: "Write the release notes" }],
     async onMove({ id, to }) {                 // the card is already shown in its new place
         const ok = await save(id, to.column, to.index);

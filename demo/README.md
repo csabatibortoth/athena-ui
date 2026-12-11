@@ -1,7 +1,7 @@
 # Athena UI demo
 
 A demo and test application for Athena UI: tables with 100,000 rows from a server, a chart that streams and zooms, every kind of form field, native dialogs, a menu with
-groups inside groups, three themes with light and dark modes, and a real sign in. It is served by a small Node server with no dependencies, under a strict
+groups inside groups, seven themes with light and dark modes, and a real sign in. It is served by a small Node server with no dependencies, under a strict
 Content-Security-Policy (`script-src 'self'; style-src 'self'`): no inline script, no inline style.
 
 It is also the end to end test of the library: the tests in `demo/tests` open every page in a real browser, click, type and press keys, and fail on any error,
@@ -20,7 +20,7 @@ npm run demo:build      # makes demo/dist, the package that is deployed
 | Folder | |
 | --- | --- |
 | `demo/server.mjs`, `demo/api.mjs` | Static files with security headers, ETag and gzip; the API: hosts (100,000 made up ones, always the same), metrics (a signal that depends only on the time), a sign in with a session cookie (HttpOnly, SameSite=Strict, Secure on https), two accounts |
-| `demo/public/` | The pages (`pages/*.js`, one per group of components, loaded when first visited) and `demo.css`: the demo's own themes, "Studio" (the default look: two blocks of tokens and a few rules for the frame), "Ocean" (only two blocks of tokens), "Bridge" (inspired by LCARS) and "Olympus" (old Greek, in `olympus.css` with its pictures in `media/olympus/`) |
+| `demo/public/` | The pages (`pages/*.js`, one per group of components, loaded when first visited) and `demo.css`: the demo's own themes, "Aegis" (the default look since ATH-93: the dark gold of athena-ui.xyz with Athena's console parts, two blocks of tokens and a few rules for the frame), "Studio" (a clean light look), "Ocean" (only two blocks of tokens), "Bridge" (inspired by LCARS) and "Olympus" (old Greek, in `olympus.css` with its pictures in `media/olympus/`) |
 | `demo/tests/` | `demo.test.mjs` (server and API, with Node's test runner), `browser.test.mjs` (the pages in headless Chrome through the DevTools protocol, `cdp.mjs`) |
 | `demo/scripts/` | `build-package.mjs` (the deployment package; `build.json` in it names the commit, shown in the footer), `smoke.mjs` (a check of the running site) |
 

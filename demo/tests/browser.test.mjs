@@ -238,8 +238,11 @@ describe("what a person does", { skip }, () => {
         // picked by a person who has chosen no mode: dark, also on a light system; a chosen mode stays; and on a reload the same
         await withPage("/themes", async page => {
             await page.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: "light" }, { name: "prefers-reduced-motion", value: "reduce" }] });
-            await page.waitFor(`document.documentElement.dataset.mode === "light" && [...document.querySelectorAll(".theme-picker-option")].some(option => option.textContent.includes("Bridge"))`, { timeout: 90000 });
+            await page.waitFor(`[...document.querySelectorAll(".theme-picker-option")].some(option => option.textContent.includes("Bridge"))`, { timeout: 90000 });
             const choose = value => page.eval(`[...document.querySelectorAll(".theme-picker input")].find(input => input.value === "${value}").click()`);
+            // the default theme (Aegis) is dark by itself: start from a theme that follows the light system
+            await choose("athena");
+            await page.waitFor(`document.documentElement.dataset.theme === "athena" && document.documentElement.dataset.mode === "light"`);
             await choose("bridge");
             await page.waitFor(`document.documentElement.dataset.theme === "bridge" && document.documentElement.dataset.mode === "dark"`);
             await reload(page);
@@ -272,20 +275,19 @@ describe("what a person does", { skip }, () => {
         });
     });
 
-    test("the Studio theme (ATH-80): the default, a header on one line that stays on top, tabs at the bottom of a phone, readable", { timeout: 240000 }, () => withPage("/forms", async page => {
+    // The frame of a demo theme: a header on one line that stays on top, tabs at the bottom of a phone, readable text and field edges
+    const checkFrame = async (page, theme) => {
         const ratio = `((a, b) => {
             const channel = text => text.match(/[0-9.]+/g).slice(0, 3).map(v => v / 255).map(c => c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
             const light = text => { const [r, g, b] = channel(text); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
             const [high, low] = [light(a), light(b)].sort((x, y) => y - x);
             return (high + 0.05) / (low + 0.05);
         })`;
-        await page.waitFor(`document.querySelector(".page-title") && document.querySelector("form input")`, { timeout: 90000 });
-        assert.equal(await page.eval(`document.documentElement.dataset.theme`), "studio", "a new visitor sees Studio");
         for (const mode of ["light", "dark"]) {
             await page.eval(`document.documentElement.dataset.mode = "${mode}"`);
             await page.send("Emulation.setDeviceMetricsOverride", { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
             await new Promise(resolve => setTimeout(resolve, 250));
-            assert.ok(await page.eval(`document.getElementById("header").getBoundingClientRect().height`) < 70, `${mode}: the header is one line at 1440 px`);
+            assert.ok(await page.eval(`document.getElementById("header").getBoundingClientRect().height`) < 70, `${theme} ${mode}: the header is one line at 1440 px`);
             await page.eval(`scrollTo(0, 600)`);
             await new Promise(resolve => setTimeout(resolve, 100));
             assert.equal(await page.eval(`Math.round(document.getElementById("header").getBoundingClientRect().top)`), 0, `${mode}: the header stays on top`);
@@ -303,6 +305,37 @@ describe("what a person does", { skip }, () => {
         await new Promise(resolve => setTimeout(resolve, 250));
         assert.equal(await page.eval(`Math.round(document.querySelector("#header .athena-menu.is-tabs").getBoundingClientRect().bottom)`), 800, "the tabs are at the bottom");
         assert.equal(await page.eval(`document.documentElement.scrollWidth - document.documentElement.clientWidth`), 0);
+    };
+
+    test("the Aegis theme (ATH-93): the default, dark until a mode is chosen; the frame of a theme", { timeout: 240000 }, () => withPage("/forms", async page => {
+        await page.waitFor(`document.querySelector(".page-title") && document.querySelector("form input")`, { timeout: 90000 });
+        assert.equal(await page.eval(`document.documentElement.dataset.theme`), "aegis", "a new visitor sees Aegis");
+        assert.equal(await page.eval(`document.documentElement.dataset.mode`), "dark", "dark while no mode was chosen");
+        assert.equal(await page.eval(`getComputedStyle(document.querySelector(".demo-block > h2"), "::before").content`), '"//\u00a0" / ""', "the mark before a section title is not read out");
+        await checkFrame(page, "aegis");
+    }));
+
+    test("the Studio theme (ATH-80): a header on one line that stays on top, tabs at the bottom of a phone, readable", { timeout: 240000 }, () => withPage("/forms", async page => {
+        await reload(page, `localStorage.setItem("athena.demo.appearance", JSON.stringify({ theme: "studio" }))`);
+        await page.waitFor(`document.querySelector(".page-title") && document.querySelector("form input")`, { timeout: 90000 });
+        assert.equal(await page.eval(`document.documentElement.dataset.theme`), "studio");
+        await checkFrame(page, "studio");
+    }));
+
+    test("the overview (ATH-93): a live window that streams, the pages as cards with a link each, no overflow on a phone", { timeout: 240000 }, () => withPage("/", async page => {
+        await page.waitFor(`document.querySelector(".demo-live .athena-status-line.is-ok")`, { timeout: 90000 });
+        assert.equal(await page.eval(`document.querySelector(".demo-live").getAttribute("role")`), "group");
+        assert.equal(await page.eval(`document.getElementById(document.querySelector(".demo-live").getAttribute("aria-labelledby")).textContent`), "live · /api/metrics", "the window is named by its title");
+        const links = await page.eval(`[...document.querySelectorAll(".demo-pages a")].map(a => a.getAttribute("href"))`);
+        assert.equal(links.length, 8);
+        assert.ok(links.every(href => href.startsWith("#/")), "only pages of the demo");
+        await page.send("Emulation.setDeviceMetricsOverride", { width: 320, height: 800, deviceScaleFactor: 1, mobile: true });
+        await page.send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 5 });
+        await new Promise(resolve => setTimeout(resolve, 300));
+        assert.equal(await page.eval(`matchMedia("(pointer: coarse)").matches`), true, "the emulation is a touch screen");
+        assert.equal(await page.eval(`document.documentElement.scrollWidth - document.documentElement.clientWidth`), 0);
+        const small = await page.eval(`[...document.querySelectorAll(".demo-pages a, .demo-hero-actions a")].filter(a => a.getBoundingClientRect().height < 44).length`);
+        assert.equal(small, 0, "the links of the cards and the buttons are 44 px high");
     }));
 
     test("the router with keepPage (ATH-52): the Navigation page stays, busy, until the slow page is ready; without it the page is blank meanwhile", { timeout: 240000 }, () => withPage("/navigation", async page => {
