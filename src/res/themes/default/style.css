@@ -2676,6 +2676,25 @@ dialog.dialog[open]::backdrop {
     font-size: 0.8rem;
 }
 
+/* A column with a tone (option tone of a column): a dot of that colour before the heading */
+.board-column[class*="board-tone-"] .board-column-header::before {
+    content: "";
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--athena-board-dot);
+}
+
+.board-tone-1 { --athena-board-dot: var(--athena-tone-1-fg); }
+.board-tone-2 { --athena-board-dot: var(--athena-tone-2-fg); }
+.board-tone-3 { --athena-board-dot: var(--athena-tone-3-fg); }
+.board-tone-4 { --athena-board-dot: var(--athena-tone-4-fg); }
+.board-tone-5 { --athena-board-dot: var(--athena-tone-5-fg); }
+.board-tone-6 { --athena-board-dot: var(--athena-tone-6-fg); }
+.board-tone-7 { --athena-board-dot: var(--athena-tone-7-fg); }
+.board-tone-8 { --athena-board-dot: var(--athena-tone-8-fg); }
+
 .board-fold {
     flex: none;
     width: 1.75rem;
@@ -4318,6 +4337,213 @@ a.stat-link {
 
 .athena-sprite-pixelated {
     image-rendering: pixelated;
+}
+
+/* Console parts (ATH-94): window, eyebrow, kicker, tag, status line, check list, backdrop, headline word */
+
+/* The look of the product pages, for any page. Each part is plain HTML with these classes; generateWindow() and the others in the
+   components entry build the same. Colours come from the theme tokens; the mono font is --athena-font-mono (unset: the system mono). */
+.athena-window {
+    margin: 0;
+    min-width: 0;
+    overflow: hidden;
+    border: var(--athena-border-width) solid var(--athena-border);
+    border-radius: var(--athena-radius);
+    background: var(--athena-bg);
+    color: var(--athena-fg);
+    box-shadow: var(--athena-shadow);
+}
+
+.athena-window-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 0.75rem;
+    min-height: 2.5rem;
+    padding: 0.4rem 0.9rem;
+    border-bottom: var(--athena-border-width) solid var(--athena-line);
+    background: var(--athena-surface);
+    color: var(--athena-muted);
+    font-family: var(--athena-font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace);
+    font-size: 0.78rem;
+}
+
+.athena-window-bar.has-dots::before {
+    content: "";
+    flex: none;
+    width: 46px;
+    height: 10px;
+    background:
+        radial-gradient(circle at 5px 5px, var(--athena-danger) 4.5px, transparent 5px),
+        radial-gradient(circle at 23px 5px, var(--athena-warning) 4.5px, transparent 5px),
+        radial-gradient(circle at 41px 5px, var(--athena-success) 4.5px, transparent 5px);
+}
+
+.athena-window-title {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.athena-window-note {
+    margin-left: auto;
+    color: var(--athena-accent);
+}
+
+.athena-window-body {
+    padding: 1rem;
+}
+
+.athena-window-foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+    padding: 0.55rem 0.9rem;
+    border-top: var(--athena-border-width) solid var(--athena-line);
+    color: var(--athena-muted);
+    font-family: var(--athena-font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace);
+    font-size: 0.75rem;
+}
+
+.athena-eyebrow {
+    --athena-dot: var(--athena-success);
+    display: inline-flex;
+    width: fit-content;
+    max-width: 100%;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.55rem;
+    margin: 0 0 1.25rem;
+    padding: 0.3rem 0.8rem;
+    border: var(--athena-border-width) solid var(--athena-border);
+    border-radius: 16px;
+    background: var(--athena-surface);
+    color: var(--athena-muted);
+    font-family: var(--athena-font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace);
+    font-size: 0.78rem;
+    letter-spacing: 0.02em;
+}
+
+.athena-eyebrow::before,
+.athena-status-line::before {
+    content: "";
+    flex: none;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--athena-dot);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--athena-dot) 25%, transparent);
+}
+
+.athena-dot-tone-1 { --athena-dot: var(--athena-tone-1-fg); }
+.athena-dot-tone-2 { --athena-dot: var(--athena-tone-2-fg); }
+.athena-dot-tone-3 { --athena-dot: var(--athena-tone-3-fg); }
+.athena-dot-tone-4 { --athena-dot: var(--athena-tone-4-fg); }
+.athena-dot-tone-5 { --athena-dot: var(--athena-tone-5-fg); }
+.athena-dot-tone-6 { --athena-dot: var(--athena-tone-6-fg); }
+.athena-dot-tone-7 { --athena-dot: var(--athena-tone-7-fg); }
+.athena-dot-tone-8 { --athena-dot: var(--athena-tone-8-fg); }
+
+.athena-kicker {
+    margin: 0 0 0.6rem;
+    color: var(--athena-accent);
+    font-family: var(--athena-font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace);
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+.athena-tag {
+    display: inline-block;
+    padding: 0.12rem 0.5rem;
+    border: var(--athena-border-width) solid var(--athena-line);
+    border-radius: 5px;
+    background: var(--athena-surface);
+    color: var(--athena-muted);
+    font-family: var(--athena-font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace);
+    font-size: 0.74rem;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.athena-tag.is-accent {
+    color: var(--athena-accent);
+    border-color: color-mix(in srgb, var(--athena-accent) 45%, transparent);
+}
+
+.athena-tag-tone-1 { background: var(--athena-tone-1); color: var(--athena-tone-1-fg); border-color: transparent; }
+.athena-tag-tone-2 { background: var(--athena-tone-2); color: var(--athena-tone-2-fg); border-color: transparent; }
+.athena-tag-tone-3 { background: var(--athena-tone-3); color: var(--athena-tone-3-fg); border-color: transparent; }
+.athena-tag-tone-4 { background: var(--athena-tone-4); color: var(--athena-tone-4-fg); border-color: transparent; }
+.athena-tag-tone-5 { background: var(--athena-tone-5); color: var(--athena-tone-5-fg); border-color: transparent; }
+.athena-tag-tone-6 { background: var(--athena-tone-6); color: var(--athena-tone-6-fg); border-color: transparent; }
+.athena-tag-tone-7 { background: var(--athena-tone-7); color: var(--athena-tone-7-fg); border-color: transparent; }
+.athena-tag-tone-8 { background: var(--athena-tone-8); color: var(--athena-tone-8-fg); border-color: transparent; }
+
+.athena-status-line {
+    --athena-dot: var(--athena-success);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+    color: var(--athena-muted);
+    font-family: var(--athena-font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace);
+    font-size: 0.78rem;
+}
+
+.athena-status-line.is-warning { --athena-dot: var(--athena-warning); }
+.athena-status-line.is-error { --athena-dot: var(--athena-danger); }
+.athena-status-line.is-neutral { --athena-dot: var(--athena-muted); }
+
+.athena-checklist {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: var(--athena-muted);
+    font-family: var(--athena-font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace);
+    font-size: 0.8rem;
+}
+
+.athena-checklist > li::before {
+    content: "\2713\00a0";
+    color: var(--athena-success);
+}
+
+/* A page or section background: a faint grid in the accent colour and a soft glow (--athena-backdrop-grid, --athena-backdrop-glow) */
+.athena-backdrop {
+    background-color: var(--athena-surface-alt);
+    background-image:
+        radial-gradient(60rem 30rem at 15% -5%, var(--athena-backdrop-glow, color-mix(in srgb, var(--athena-accent) 13%, transparent)), transparent 70%),
+        linear-gradient(var(--athena-backdrop-grid, color-mix(in srgb, var(--athena-accent) 5%, transparent)) 1px, transparent 1px),
+        linear-gradient(90deg, var(--athena-backdrop-grid, color-mix(in srgb, var(--athena-accent) 5%, transparent)) 1px, transparent 1px);
+    background-size: auto, 48px 48px, 48px 48px;
+    background-repeat: no-repeat, repeat, repeat;
+}
+
+/* A word of a headline in the accent colour, as a gradient within its own hue (two hues turn muddy in the middle); both ends contrast
+   at least as much as the accent itself */
+.athena-hl {
+    color: var(--athena-accent);
+}
+
+@supports (background-clip: text) or (-webkit-background-clip: text) {
+    .athena-hl {
+        background-image: linear-gradient(100deg, var(--athena-accent), color-mix(in srgb, var(--athena-accent) 65%, var(--athena-fg)));
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+    }
+}
+
+@media (forced-colors: active) {
+    .athena-hl {
+        background: none;
+        color: inherit;
+    }
 }
 
 /* Touch screens: every control is at least 44 x 44 px (ATH-81) */
