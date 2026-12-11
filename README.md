@@ -4,7 +4,7 @@ A small, dependency-free UI framework written as ES modules. It ships the buildi
 charts, dialogs, menus, a router and themes, a dashboard of widgets, a Kanban board, a code editor and more. Use single components from their own
 entry points, or let one `init()` call generate the page layout (header, menu, content wrapper, footer) with its theme.
 
-Current version: **2.18.0**
+Current version: **2.19.0**
 
 [Quick start](#usage) · [**Guide**](#guide) · [API](docs/guide/api.md#api) · [Themes](docs/guide/themes-and-styling.md#themes) · [Tests](#tests) · [Release notes](#releases)
 
@@ -33,7 +33,8 @@ Known limits are listed below, so you can judge whether it fits your project:
 - Tables: sorting, filtering, pagination, row selection, inline editing, resizable and changeable columns, expanding rows, a stacked layout for narrow tables, virtual scrolling for thousands of rows, rows from a server and CSV export
 - SVG charts (bar, line, area, sparkline, pie, donut): time axis, tooltips, zoom, clickable legend, table of values, streaming, animated updates
 - Dashboard of widgets (`createWidgetGrid`): move, resize, add from a gallery, lock, undo and redo, a layout per width, saved as JSON; mouse, touch and keyboard
-- Kanban board (`createBoard`), JSON tree, cards, grid, badges, avatars, KPI tiles, facts, page header, empty and loading states
+- Kanban board (`createBoard`, a coloured dot per column with `tone`), JSON tree, cards, grid, badges, avatars, KPI tiles, facts, page header, empty and loading states
+- Console parts (from `athena-ui-js/components`): a window with a title bar, eyebrow, kicker, tag, status line, check list, a grid backdrop and a headline word
 
 **Forms and input**
 - Form builder with validation and server errors, form dialogs, sign in / sign up / password forms that password managers understand
@@ -207,6 +208,19 @@ tests/                      unit tests (Node) and browser tests (headless Chrome
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details
 
 ## Releases
+
+ ### 2.19.0
+
+  - **New** (ATH-94): console parts in `athena-ui-js/components`, made from the look of the product pages: `generateWindow` (a frame with a
+    title bar, a note, three dots, a body and a foot; a group named by its title or `label`, a plain frame without either), `generateEyebrow`,
+    `generateKicker`, `generateTag` (`accent`, or one of the eight `tone`s, which then replaces `accent`), `generateStatusLine` (ok, warning,
+    error, neutral; `live` announces changes) and `generateChecklist`; CSS classes `athena-backdrop` (a faint grid and glow) and `athena-hl`
+    (a headline word in an accent gradient, plain text in forced colours). Everything follows the theme tokens, light and dark, and Athena's
+    layer, so an application's own CSS still wins. See the guide, [components](docs/guide/components.md).
+  - **New** (ATH-94): a board column takes `tone: 1..8`: its header gets a dot in that tone (`board-tone-N`). Columns without it look as before.
+  - **Demo** (ATH-93): the demo has a new default look, **Aegis** (the dark gold of athena-ui.xyz, dark until a mode is chosen), and a new
+    overview built from the console parts. Studio, Bridge and the other themes stay.
+  - **Size budgets**: the main entry and `./classic` may now be 170,000 bytes gzip (were 169,000).
 
  ### 2.18.0
 
