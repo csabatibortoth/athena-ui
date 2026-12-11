@@ -10,7 +10,7 @@ const STATUS = ["ok", "warning", "error", "neutral"];
 
 /**
  * A window: a frame with a title bar (three decorative dots, a mono title, a note at the end), a body and an optional foot.
- * It is a group named by its title.
+ * It is a group named by its title (or by `label`); with neither it is a plain frame without a role, as an unnamed group helps nobody.
  *
  * @param {object} options
  * @param {string|Element} [options.parent]
@@ -29,14 +29,14 @@ export function generateWindow(options = {}) {
     const bar = el("div", { class: cx("athena-window-bar", options.dots !== false && "has-dots") }, title, note);
     const body = setContent(el("div", { class: "athena-window-body" }), options.content);
     const foot = options.foot == null ? null : setContent(el("div", { class: "athena-window-foot" }), options.foot);
-    const element = el("div", { id: options.id, class: cx("athena-window", options.class), attrs: { role: "group" } }, bar, body, ...(foot ? [foot] : []));
+    const element = el("div", { id: options.id, class: cx("athena-window", options.class) }, bar, body, ...(foot ? [foot] : []));
     const setTitle = text => {
         title.textContent = text ?? "";
         title.hidden = !text;
-        element.removeAttribute("aria-labelledby");
-        element.removeAttribute("aria-label");
+        for (const name of ["role", "aria-labelledby", "aria-label"]) element.removeAttribute(name);
         if (text) element.setAttribute("aria-labelledby", titleId);
         else if (options.label) element.setAttribute("aria-label", options.label);
+        if (text || options.label) element.setAttribute("role", "group");
     };
     const setNote = text => { note.textContent = text ?? ""; note.hidden = !text; };
     setTitle(options.title);
@@ -77,8 +77,8 @@ export function generateKicker(options = {}) {
  * @param {object} options
  * @param {string|Element} [options.parent]
  * @param {string} options.text
- * @param {boolean} [options.accent] in the accent colour
- * @param {1|2|3|4|5|6|7|8} [options.tone] one of the eight tone pairs (the text says the meaning, not the colour)
+ * @param {boolean} [options.accent] in the accent colour (ignored when a tone is given)
+ * @param {1|2|3|4|5|6|7|8} [options.tone] one of the eight tone pairs (the text says the meaning, not the colour); replaces `accent`
  * @returns {HTMLElement}
  */
 export function generateTag(options = {}) {

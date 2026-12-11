@@ -65,10 +65,10 @@ dots and tags); the mono font is `--athena-font-mono` (unset: the system's mono 
 ```js
 import { generateWindow, generateEyebrow, generateKicker, generateTag, generateStatusLine, generateChecklist } from "athena-ui-js/components";
 
-const win = generateWindow({ parent: "wrapper", title: "zones/example.org", note: "preview", content: table, foot: "3 records" });   // a group named by its title; dots: false hides the three dots
+const win = generateWindow({ parent: "wrapper", title: "zones/example.org", note: "preview", content: table, foot: "3 records" });   // a group named by its title (or label); with neither, a plain frame without a role; dots: false hides the three dots
 generateEyebrow({ parent: "hero", text: "v2.18 · MIT · no dependencies", tone: 3 });   // a mono pill with a dot (default: the success colour)
 generateKicker({ parent: "section", text: "Components" });                            // the mono, upper-case label above a section title
-generateTag({ parent: card, text: "core", accent: true });                            // or tone: 1..8
+generateTag({ parent: card, text: "core", accent: true });                            // or tone: 1..8 (a tone replaces accent: with both, accent is ignored)
 const status = generateStatusLine({ parent: "footer", text: "All systems normal", live: true });   // status: "ok" | "warning" | "error" | "neutral"
 status.setStatus("warning"); status.setText("One server is slow");
 generateChecklist({ parent: "hero", items: ["MIT licence", "No dependencies"], label: "Facts" });   // mono facts, each after a tick

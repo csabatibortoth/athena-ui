@@ -1,6 +1,6 @@
 /**
  * A window: a frame with a title bar (three decorative dots, a mono title, a note at the end), a body and an optional foot.
- * It is a group named by its title.
+ * It is a group named by its title (or by `label`); with neither it is a plain frame without a role, as an unnamed group helps nobody.
  *
  * @param {object} options
  * @param {string|Element} [options.parent]
@@ -60,8 +60,8 @@ export function generateKicker(options?: {
  * @param {object} options
  * @param {string|Element} [options.parent]
  * @param {string} options.text
- * @param {boolean} [options.accent] in the accent colour
- * @param {1|2|3|4|5|6|7|8} [options.tone] one of the eight tone pairs (the text says the meaning, not the colour)
+ * @param {boolean} [options.accent] in the accent colour (ignored when a tone is given)
+ * @param {1|2|3|4|5|6|7|8} [options.tone] one of the eight tone pairs (the text says the meaning, not the colour); replaces `accent`
  * @returns {HTMLElement}
  */
 export function generateTag(options?: {

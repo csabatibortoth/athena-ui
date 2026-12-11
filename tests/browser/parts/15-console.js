@@ -59,6 +59,12 @@ test("window: a group named by its title, a note, dots, a body and a foot; text 
     assert(plain.element.hasAttribute("aria-labelledby") && !plain.element.hasAttribute("aria-label"), "a title replaces the label");
     plain.setTitle(null);
     equal(plain.element.getAttribute("aria-label"), "Example", "and the label comes back");
+    const bare = C.generateWindow({ parent: "wrapper", content: "x" });
+    equal(bare.element.getAttribute("role"), null, "neither title nor label: no unnamed group, a plain frame");
+    bare.setTitle("named now");
+    equal(bare.element.getAttribute("role"), "group", "a title makes it a named group");
+    bare.setTitle("");
+    equal(bare.element.getAttribute("role"), null, "and without it the role goes again");
 
     const hostile = C.generateWindow({ parent: "wrapper", title: HOSTILE, note: HOSTILE, content: HOSTILE, foot: HOSTILE });
     equal($1(".athena-window-title", hostile.element).textContent, HOSTILE);
