@@ -34,7 +34,10 @@ for (const path of files) {
 }
 // the tests in staging/ use the tools installed for the repository (not part of the package: "files" of package.json)
 if (existsSync(join(root, "node_modules"))) symlinkSync(join(root, "node_modules"), join(out, "node_modules"), "dir");
-if (run("git", ["status", "--porcelain"], root).trim()) console.warn("WARNING: there are uncommitted changes. Do not publish this build.");
+if (run("git", ["status", "--porcelain"], root).trim()) {
+    if (process.env.CI) throw new Error("there are uncommitted changes: the package has to be the commit");
+    console.warn("WARNING: there are uncommitted changes. Do not publish this build.");
+}
 
 const pack = join(out, "_pack");
 mkdirSync(pack);
