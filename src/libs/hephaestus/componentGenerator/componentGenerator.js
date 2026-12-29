@@ -8,7 +8,11 @@ import { generateBreadcrumbs } from "../navigationGenerator/navigationGenerator.
 import { copyToClipboard, generateSpinner } from "../feedbackGenerator/feedbackGenerator.js";
 import { translate } from "../../core/i18n.js";
 import { isSafeUrl } from "../../core/sanitize.js";
+import { initialsOf } from "../../core/initials.js";
 import { closePopover, followAnchor, openPopover, placePopover, settlePopover, supportsPopover } from "../../core/popover.js";
+
+// kept here too: it was exported from this file before it moved to its own
+export { initialsOf };
 
 /**
  * Generates a link. External links open in a new tab and get `rel="noopener noreferrer"`.
@@ -112,12 +116,6 @@ export function generateBadge(options = {}) {
 
 // 1..8 as a whole number, or 0 (no tone)
 const toneOf = tone => (Number.isInteger(tone) && tone >= 1 && tone <= 8 ? tone : 0);
-
-// "Ada Lovelace" -> "AL", "anna" -> "AN" (letters and digits of any alphabet)
-export function initialsOf(name = "") {
-    const words = `${name ?? ""}`.split(/\s+/).map(w => w.match(/[\p{L}\p{N}]/gu)).filter(Boolean);
-    return (words.length === 1 ? words[0].slice(0, 2) : words.slice(0, 2).map(w => w[0])).join("").toUpperCase();
-}
 
 /**
  * Generates an avatar: the image, or the initials of the name when there is no (working) image.

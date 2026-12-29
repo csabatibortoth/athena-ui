@@ -6,7 +6,7 @@
 import { asHandle, cx, el, mount, setContent, uid } from "../../core/dom.js";
 import { translate } from "../../core/i18n.js";
 import { isSafeUrl } from "../../core/sanitize.js";
-import { initialsOf } from "../componentGenerator/componentGenerator.js";
+import { initialsOf } from "../../core/initials.js";
 
 /**
  * @typedef {object} MenuItem

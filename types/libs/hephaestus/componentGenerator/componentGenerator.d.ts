@@ -76,7 +76,6 @@ export function generateBadge(options?: {
     tone?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
     pill?: boolean;
 }): HTMLElement;
-export function initialsOf(name?: string): string;
 /**
  * Generates an avatar: the image, or the initials of the name when there is no (working) image.
  *
@@ -368,3 +367,5 @@ export function generateLoading(options?: {
     parent?: string | Element;
     text?: string;
 }): any;
+export { initialsOf };
+import { initialsOf } from "../../core/initials.js";
