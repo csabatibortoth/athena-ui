@@ -175,8 +175,8 @@ does not load is reported as one `FAIL parts/<file> did not load` line and the o
 - The unit tests also check that `docs/styling.md` is up to date, and that a TypeScript file using the library compiles against `types/` (needs `npm install` for TypeScript).
 
 The published package and the demo carry the sources without their comments (the sources in Git keep them, `types/` keeps the
-documentation for editors); headers, licence notices and line numbers stay. `npm run size` measures that form. Before a release, run the
-tests inside `staging/` after `npm run build:package`, then publish that tarball.
+documentation for editors); headers, licence notices and line numbers stay. `npm run size` measures that form. CI and the publish workflow
+test the files in `staging/` (`npm run build:package`), and only that tarball is published.
 
 ## Project structure
 

@@ -48,3 +48,15 @@ jobs:
         run: npm run check:package
       - name: The packed package installs in an empty folder and every entry point imports
         run: npm run smoke:package
+      # The package as published (ATH-95: no comments in src). The same build runs before a publish (.github/workflows/npm-publish.yml).
+      - name: Build the published package
+        run: npm run build:package
+      - name: "The published files: unit, package, browser and demo tests"
+        working-directory: staging
+        run: |
+          npm test
+          npm run check:package
+          npm run test:browser
+          npm run test:demo
+      - name: That very tarball installs and every entry point imports
+        run: npm run smoke:package -- staging/_pack/*.tgz

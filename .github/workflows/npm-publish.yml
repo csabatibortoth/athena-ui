@@ -20,15 +20,14 @@ jobs:
     name: Tests
     uses: ./.github/workflows/ci.yml
 
-  publish:
-    name: Publish
+  # The package is built and tested here, without the publishing identity (ATH-95: it is not the checkout, it has no comments in src)
+  build:
+    name: Build the package
     needs: test
     runs-on: ubuntu-latest
-    timeout-minutes: 10
-    environment: npm
-    permissions:
-      contents: read
-      id-token: write
+    timeout-minutes: 25
+    outputs:
+      integrity: ${{ steps.pack.outputs.integrity }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
@@ -37,7 +36,6 @@ jobs:
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           node-version: 24
-          registry-url: https://registry.npmjs.org
           package-manager-cache: false
 
       - name: The tag is the version of package.json and is on master
@@ -45,5 +43,59 @@ jobs:
           test "$GITHUB_REF_NAME" = "$(node -p 'require("./package.json").version')"
           git merge-base --is-ancestor "$GITHUB_SHA" origin/master
 
-      # no package scripts run in the job that holds the publishing identity
-      - run: npm publish --ignore-scripts
+      - run: npm ci --ignore-scripts
+
+      # the digest is noted before anything else runs: what is published has to be these bytes
+      - name: Build the tarball
+        id: pack
+        run: |
+          npm run build:package
+          echo "integrity=$(cut -d' ' -f1 staging/_pack/integrity.txt)" >> "$GITHUB_OUTPUT"
+
+      - name: "The published files: unit, package, browser and demo tests"
+        working-directory: staging
+        run: |
+          npm test
+          npm run check:package
+          npm run test:browser
+          npm run test:demo
+
+      - name: That very tarball installs and every entry point imports
+        run: npm run smoke:package -- staging/_pack/*.tgz
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: package
+          path: staging/_pack/*.tgz
+          if-no-files-found: error
+
+  publish:
+    name: Publish
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: package
+          path: package
+
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+
+      # no checkout and no package scripts in the job that holds the publishing identity: only the tested tarball
+      - name: Verify the digest and publish
+        env:
+          INTEGRITY: ${{ needs.build.outputs.integrity }}
+        run: |
+          set -- package/*.tgz
+          test "$#" -eq 1
+          test "sha512-$(openssl dgst -sha512 -binary "$1" | base64 -w0)" = "$INTEGRITY"
+          npm publish "./$1" --ignore-scripts
