@@ -16,6 +16,7 @@
     "demo": "node demo/server.mjs",
     "demo:build": "node demo/scripts/build-package.mjs",
     "smoke:package": "node scripts/smoke-package.mjs",
+    "build:package": "node scripts/build-package.mjs",
     "size": "node scripts/size-budget.mjs"
   },
   "exports": {
@@ -193,6 +194,7 @@
   "author": "Csaba Tóth (https://github.com/csabatibortoth)",
   "license": "MIT",
   "devDependencies": {
+    "acorn": "8.19.0",
     "eslint": "^10.16.0",
     "globals": "^17.15.0",
     "typescript": "^5.9.3"

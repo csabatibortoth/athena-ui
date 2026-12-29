@@ -157,6 +157,7 @@ npm run tokens        # copies the dark tokens of tokens.css to their two copies
 npm run size          # the gzip size of every entry point against scripts/size-budget.json
 npm run check:package # the npm package holds everything the entry points import
 npm run smoke:package # the packed package installs in an empty folder and every entry point imports
+npm run build:package # the package as published (no comments in src) in staging/, with its tarball and sha512
 ```
 
 The unit tests cover validation, translations, router matching, CSV, pagination, formatting, virtual scrolling math, date ranges, the URL check, the grid and board maths, the code tokenizer, diff, folding and cursor maths, the JSON tree and the contents of the package.
@@ -172,6 +173,10 @@ does not load is reported as one `FAIL parts/<file> did not load` line and the o
 - One test feeds markup to about 40 components and checks that text from data stays text.
 - `WITH_JQUERY=1 npm run test:browser` loads jQuery from its CDN, to check that an application that still has it works too (`JQUERY_URL` for another address).
 - The unit tests also check that `docs/styling.md` is up to date, and that a TypeScript file using the library compiles against `types/` (needs `npm install` for TypeScript).
+
+The published package and the demo carry the sources without their comments (the sources in Git keep them, `types/` keeps the
+documentation for editors); headers, licence notices and line numbers stay. `npm run size` measures that form. Before a release, run the
+tests inside `staging/` after `npm run build:package`, then publish that tarball.
 
 ## Project structure
 

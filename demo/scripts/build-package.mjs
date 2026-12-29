@@ -4,7 +4,8 @@
 //   dist/server.mjs, api.mjs
 //   dist/build.json        the commit the package was built from, shown next to the version
 //   dist/public/           the pages of the demo
-//   dist/public/athena/    Athena UI itself, copied from src/ of this repository: the demo always shows the code that is being deployed
+//   dist/public/athena/    Athena UI itself, copied from src/ of this repository (without comments, as published): the demo
+//                       always shows the code that is being deployed
 //
 //   node demo/scripts/build-package.mjs [outputFolder]
 
@@ -12,6 +13,7 @@ import { execFileSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { stripComments } from "../../scripts/strip-comments.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const demo = join(root, "demo");
@@ -31,6 +33,11 @@ cpSync(join(root, "src"), join(out, "public", "athena"), {
     recursive: true,
     filter: source => !/[\\/]src[\\/](example\.js|index\.html)$/.test(source)
 });
+// ... as it is published: without comments (ATH-95)
+for (const name of readdirSync(join(out, "public", "athena"), { recursive: true })) {
+    const file = join(out, "public", "athena", name);
+    if (name.endsWith(".js")) writeFileSync(file, stripComments(readFileSync(file, "utf8"), name));
+}
 cpSync(join(root, "LICENSE"), join(out, "LICENSE"));
 
 writeFileSync(join(out, "package.json"), JSON.stringify({

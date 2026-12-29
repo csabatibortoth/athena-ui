@@ -6,7 +6,7 @@ import { fixActiveElement, installDom, installScrollIntoView, tick, until } from
 
 // jsdom is not a dependency of Athena UI: look for one next to the repositories, skip when there is none.
 async function findJsdom() {
-    for (const base of [process.cwd(), "../../heimdall-monitoring-system/ui"]) {
+    for (const base of [process.cwd(), "../../heimdall-monitoring-system/ui", "../../../heimdall-monitoring-system/ui"]) {   // the third: from staging/
         try {
             const require = createRequire(pathToFileURL(`${process.cwd()}/${base}/`).href.replace(/\/\/\/?$/, "/") + "x.js");
             return (await import(pathToFileURL(require.resolve("jsdom")).href)).JSDOM;

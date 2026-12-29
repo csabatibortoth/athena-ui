@@ -1,5 +1,6 @@
 // The real thing, after check:package (which only reads the file list): packs the library, installs the tarball in an empty folder and imports
 // every entry point of the "exports" map the way an application would. Run it with `npm run smoke:package` (takes about half a minute).
+// With a tarball (`npm run smoke:package -- staging/_pack/<file>.tgz`) that one is installed: the very file that is going to be published.
 //
 // 2.3.0 and 2.4.0 were published without some folders; this fails for such a package before it is published.
 //   - every entry point must resolve through the exports map;
@@ -9,7 +10,7 @@
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -21,8 +22,8 @@ const entries = Object.keys(pkg.exports).filter(key => key !== "./package.json" 
 
 const work = mkdtempSync(join(tmpdir(), "athena-smoke-"));
 try {
-    const packOutput = execFileSync("npm", ["pack", "--json", "--ignore-scripts", "--pack-destination", work], { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "inherit"] });
-    const tarball = join(work, JSON.parse(packOutput)[0].filename);
+    const pack = () => join(work, JSON.parse(execFileSync("npm", ["pack", "--json", "--ignore-scripts", "--pack-destination", work], { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "inherit"] }))[0].filename);
+    const tarball = process.argv[2] ? resolve(process.argv[2]) : pack();
 
     const app = join(work, "app");
     execFileSync("mkdir", [app]);

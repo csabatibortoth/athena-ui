@@ -2,7 +2,7 @@
 import globals from "globals";
 
 export default [
-    { ignores: ["demo/dist/**", "types/**", "node_modules/**"] },
+    { ignores: ["demo/dist/**", "staging/**", "types/**", "node_modules/**"] },
     {
         files: ["**/*.js", "**/*.mjs"],
         languageOptions: { ecmaVersion: "latest", sourceType: "module", globals: { ...globals.browser, ...globals.node } },
